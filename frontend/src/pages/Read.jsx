@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { workService } from '@/lib/api';
+import { fontClassFor } from '@/lib/fonts';
 import { ChevronLeft, PlusCircle } from 'lucide-react';
 
 // The languages offered as pills. Any other code still works via ?lang= --
@@ -153,8 +154,8 @@ const Shelf = ({ language, languages, setLanguage }) => {
   );
 };
 
-const UntranslatedPassage = ({ passage, user, language }) => (
-  <p className="mb-5 indent-[1em] text-[1.05rem] leading-[2] text-slate-400 italic">
+const UntranslatedPassage = ({ passage, user, language, sourceLanguage }) => (
+  <p className={`mb-5 indent-[1em] text-[1.05rem] leading-[2] text-slate-400 italic ${fontClassFor(sourceLanguage)}`}>
     {passage.text}
     {user && (
       <Link
@@ -245,6 +246,7 @@ const BookPage = ({ workId, language, languages, setLanguage }) => {
                     passage={passage}
                     user={user}
                     language={language}
+                    sourceLanguage={work.language}
                   />
                 );
               }
@@ -252,7 +254,7 @@ const BookPage = ({ workId, language, languages, setLanguage }) => {
               return (
                 <p
                   key={passage.id}
-                  className="text-[1.15rem] leading-[2.1] indent-[1em] mb-5 break-keep"
+                  className={`text-[1.15rem] leading-[2.1] indent-[1em] mb-5 break-keep ${fontClassFor(reading.targetLanguage)}`}
                 >
                   <Link
                     to={`/translations/${reading.id}`}

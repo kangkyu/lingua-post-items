@@ -5,4 +5,10 @@
      book rather than UI copy. All stack entries are system/pre-installed
      faces -- no webfont request. */
   --font-reader: "Nanum Myeongjo", "Noto Serif KR", AppleMyungjo, Batang, "Times New Roman", serif;
+
+  /* Polytonic Greek. The reading stack above is Korean-first and those faces
+     have no coverage of Greek Extended (U+1F00-1FFF), where the breathings
+     and accents of Koine live. Gentium Book Plus is loaded in index.html;
+     the rest of the stack are system faces with polytonic coverage. */
+  --font-greek: "Gentium Book Plus", "GFS Didot", Palatino, "Palatino Linotype", "Times New Roman", serif;
 }

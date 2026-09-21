@@ -7,6 +7,7 @@ import { Heart, MessageCircle, Bookmark, Search, Users, Edit, Plus } from 'lucid
 import { useNavigate, Link } from 'react-router-dom';
 import { translationService, bookmarkService } from '@/lib/api';
 import CommentSection from '@/components/CommentSection';
+import { fontClassFor } from '@/lib/fonts';
 
 const Feed = () => {
   const { user, sessionToken } = useAuth();
@@ -282,7 +283,9 @@ const Feed = () => {
                       </Button>
                     )}
                   </div>
-                  <p className="text-slate-900 leading-relaxed">{firstTranslation.originalText}</p>
+                  <p className={`text-slate-900 leading-relaxed ${fontClassFor(firstTranslation.sourceLanguage)}`}>
+                    {firstTranslation.originalText}
+                  </p>
                 </div>
 
                 {/* Translations Grid */}
@@ -310,7 +313,9 @@ const Feed = () => {
                               </div>
                             )}
                           </div>
-                          <p className="text-teal-900 mb-3">{translation.translatedText}</p>
+                          <p className={`text-teal-900 mb-3 ${fontClassFor(translation.targetLanguage)}`}>
+                            {translation.translatedText}
+                          </p>
 
                           <div className="flex items-center justify-between pt-2 border-t border-teal-200">
                             <div className="flex items-center space-x-3">

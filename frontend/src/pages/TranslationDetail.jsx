@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Bookmark, Edit, ChevronLeft } from 'lucide-react';
 import { translationService, bookmarkService } from '@/lib/api';
 import CommentSection from '@/components/CommentSection';
+import { fontClassFor } from '@/lib/fonts';
 
 const TranslationDetail = () => {
   const { id } = useParams();
@@ -120,12 +121,14 @@ const TranslationDetail = () => {
             <h2 className="font-medium text-slate-700 mb-2">
               Original ({translation.sourceLanguage})
             </h2>
-            <p className="text-slate-900 leading-relaxed">{translation.originalText}</p>
+            <p className={`text-slate-900 leading-relaxed ${fontClassFor(translation.sourceLanguage)}`}>
+              {translation.originalText}
+            </p>
           </div>
 
           <div className="p-4 bg-teal-50 rounded-lg">
             <h2 className="font-medium text-teal-700 mb-2">{translation.targetLanguage}</h2>
-            <p className="font-reader text-teal-900 text-[1.1rem] leading-[1.9] break-keep">
+            <p className={`${fontClassFor(translation.targetLanguage, 'font-reader')} text-teal-900 text-[1.1rem] leading-[1.9] break-keep`}>
               {translation.translatedText}
             </p>
           </div>
