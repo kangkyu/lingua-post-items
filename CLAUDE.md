@@ -107,7 +107,7 @@ Routes returning translations use `translationInclude` / `serializeTranslation` 
 
 ## Deployment
 
-Only the backend deploys automatically. There are no GitHub Actions workflows in this repo.
+Only the backend deploys automatically. GitHub Actions (`.github/workflows/ci.yml`) runs checks only (install, `prisma validate`, lint, backend tests, frontend build) on PRs and pushes to `master`; it deploys nothing and has no database credentials on purpose.
 
 - **Backend**: Firebase App Hosting (`apphosting.yaml`), backend id `lingua-stagify-backend`. Deploys on push to `master` — runs `prisma generate`, then `prisma migrate deploy`, then `node server.js`. Pending migrations are applied to the production database on every deploy.
 - **Frontend**: Firebase Hosting (SPA rewrite to `/index.html`). **Manual** — a push does nothing. Deploy with:

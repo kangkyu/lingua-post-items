@@ -27,6 +27,13 @@
     "turbo": "^2.5.5"
   },
   "engines": {
-    "node": ">=20.x"
+    "node": "26.x"
+  },
+  "allowScripts": {
+    "@prisma/engines": true,
+    "prisma": true,
+    "esbuild": true,
+    "protobufjs": false,
+    "fsevents": false
   }
 }
