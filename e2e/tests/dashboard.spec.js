@@ -12,7 +12,7 @@ test('the dashboard lists each of your translations once and links to its page',
   const page = await pageFor(ada);
 
   await page.goto('/');
-  await page.getByRole('button', { name: ada.email }).click();
+  await page.getByRole('button', { name: 'Ada' }).click();
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await expect(page).toHaveURL('/dashboard');
 

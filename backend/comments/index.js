@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect, serializePublicUser } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 
 export default async function handler(req, res) {
@@ -34,14 +35,12 @@ export default async function handler(req, res) {
           translationId: parseInt(translationId)
         },
         include: {
-          user: {
-            select: { id: true, name: true, avatar: true }
-          }
+          user: { select: publicUserSelect }
         }
       });
 
       res.writeHead(201, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(comment));
+      res.end(JSON.stringify({ ...comment, user: serializePublicUser(comment.user) }));
     } catch (error) {
       console.error('Error creating comment:', error);
       res.writeHead(500, { 'Content-Type': 'application/json' });

@@ -21,7 +21,10 @@ const apiCall = async (endpoint, options = {}) => {
     }
 
     if (!response.ok) {
-      throw new Error(`API call failed: ${response.status} ${response.statusText}`);
+      const error = new Error(`API call failed: ${response.status} ${response.statusText}`);
+      // What the backend said was wrong, where a form can show it.
+      if (response.status < 500) error.reason = (await response.json().catch(() => null))?.error;
+      throw error;
     }
 
     return await response.json();
@@ -186,6 +189,16 @@ export const profileService = {
       headers: {
         'Authorization': `Bearer ${sessionToken}`
       }
+    });
+  },
+
+  async setNickname(nickname, sessionToken) {
+    return await apiCall('/profile', {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`
+      },
+      body: JSON.stringify({ nickname })
     });
   },
 

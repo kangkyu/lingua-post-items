@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect, serializePublicUser } from '../lib/public-user.js';
 import { listUserTranslations } from '../lib/user-translations.js';
 
 export default async function handler(req, res) {
@@ -19,7 +20,8 @@ export default async function handler(req, res) {
   try {
     // Get user with stats (public profile - no email)
     const userData = await prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
+      select: { ...publicUserSelect, createdAt: true }
     });
 
     if (!userData) {
@@ -32,9 +34,7 @@ export default async function handler(req, res) {
 
     const response = {
       user: {
-        id: userData.id,
-        name: userData.name,
-        avatar: userData.avatar,
+        ...serializePublicUser(userData),
         createdAt: userData.createdAt
       },
       stats: {

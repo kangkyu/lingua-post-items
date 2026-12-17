@@ -1,3 +1,5 @@
+import { publicUserSelect, publicName } from './public-user.js';
+
 /**
  * Translations now live behind Work -> Passage -> Translation. The API keeps
  * returning a flat object so callers see the source text and its rendering in
@@ -11,7 +13,7 @@ export const translationInclude = {
     include: { work: true },
   },
   translator: {
-    select: { id: true, name: true, email: true },
+    select: publicUserSelect,
   },
   _count: {
     select: { comments: true },
@@ -44,7 +46,7 @@ export function serializeTranslation(translation) {
     createdAt: translation.createdAt,
     createdDate: translation.createdAt.toLocaleDateString(),
     translatorId: translator.id,
-    createdBy: translator.name || translator.email || 'Anonymous',
+    createdBy: publicName(translator),
 
     likesCount: 0, // TODO: Implement likes system
     commentsCount: translation._count?.comments ?? 0,
@@ -67,7 +69,7 @@ export function serializePassage(passage) {
       translatedText: t.text,
       targetLanguage: t.targetLanguage,
       translatorId: t.translator?.id ?? t.translatorId,
-      createdBy: t.translator ? t.translator.name || t.translator.email : undefined,
+      createdBy: t.translator ? publicName(t.translator) : undefined,
       createdAt: t.createdAt,
       commentsCount: t._count?.comments ?? 0,
     })),

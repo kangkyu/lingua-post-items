@@ -3,12 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { profileService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
+import NicknameForm from '@/components/NicknameForm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User as UserIcon, Calendar, Bookmark } from 'lucide-react';
 
 const getUserInitials = (name) => {
   if (!name) return 'U';
-  return name.split(' ').map(n => n[0]).join('').toUpperCase();
+  return name.split(' ').map(n => [...n][0]).slice(0, 2).join('').toUpperCase();
 };
 
 const Profile = () => {
@@ -17,6 +18,7 @@ const Profile = () => {
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editingName, setEditingName] = useState(false);
 
   const isOwnProfile = !userId || (user && userId === user.id);
 
@@ -113,6 +115,23 @@ const Profile = () => {
             <Calendar className="w-4 h-4 mr-1" />
             Joined {formatDate(createdAt)}
           </div>
+          {!userId && (editingName ? (
+            <NicknameForm
+              current={profileUser?.nickname}
+              onSaved={(saved) => {
+                setProfileData((data) => ({ ...data, user: { ...data.user, ...saved } }));
+                setEditingName(false);
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditingName(true)}
+              className="mt-1 text-sm text-teal-700 hover:underline"
+            >
+              Change nickname
+            </button>
+          ))}
         </div>
       </div>
 

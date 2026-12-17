@@ -103,18 +103,13 @@ const CommentSection = ({
 
       {comments.map(comment => (
         <div key={comment.id} className="flex items-start gap-2">
-          {comment.user.avatar ? (
-            <img src={comment.user.avatar} alt="" className="w-6 h-6 rounded-full mt-0.5" />
-          ) : (
-            <div className="w-6 h-6 rounded-full bg-slate-200 mt-0.5" />
-          )}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <Link
                 to={`/profile/${comment.user.id}`}
                 className="text-xs font-medium text-teal-600 hover:underline"
               >
-                {comment.user.name || 'Anonymous'}
+                {comment.user.name}
               </Link>
               <span className="text-xs text-slate-400">{timeAgo(comment.createdAt)}</span>
               {user && user.id === comment.user.id && (

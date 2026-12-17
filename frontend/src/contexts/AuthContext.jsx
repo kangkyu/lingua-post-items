@@ -81,8 +81,15 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('sessionToken');
   };
 
+  const updateUser = (changes) => {
+    const updated = { ...user, ...changes };
+    setUser(updated);
+    localStorage.setItem('user', JSON.stringify(updated));
+  };
+
   const value = {
     user,
+    updateUser,
     loading,
     sessionToken,
     signInWithGoogle,

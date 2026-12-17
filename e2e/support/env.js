@@ -9,7 +9,7 @@ export const DATABASE_URL = process.env.E2E_DATABASE_URL
 const { hostname, pathname } = new URL(DATABASE_URL);
 if (!['localhost', '127.0.0.1'].includes(hostname) || pathname !== '/translaticism_test') {
   throw new Error(
-    `System tests wipe their database, so it must be local and named translaticism_test. Got ${hostname}${pathname}`
+    `System tests drop their database, so it must be local and named translaticism_test. Got ${hostname}${pathname}`
   );
 }
 

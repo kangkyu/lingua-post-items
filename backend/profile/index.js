@@ -1,10 +1,16 @@
 import prisma from '../lib/prisma.js';
+import { parseNickname, serializePublicUser } from '../lib/public-user.js';
+import { isNicknameTaken } from '../lib/accounts.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { listUserTranslations } from '../lib/user-translations.js';
 
+/**
+ * GET /profile -- your own profile.
+ * PUT /profile -- set your nickname: { nickname }
+ */
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
+  if (req.method !== 'GET' && req.method !== 'PUT') {
+    res.writeHead(405, { 'Content-Type': 'application/json', 'Allow': 'GET, PUT' });
     res.end(JSON.stringify({ error: 'Method not allowed' }));
     return;
   }
@@ -18,6 +24,8 @@ export default async function handler(req, res) {
   }
 
   const user = authResult.user;
+
+  if (req.method === 'PUT') return setNickname(req, res, user);
 
   try {
     // Get user with stats
@@ -36,10 +44,9 @@ export default async function handler(req, res) {
 
     const response = {
       user: {
-        id: userData.id,
-        name: userData.name,
+        ...serializePublicUser(userData),
+        nickname: userData.nickname,
         email: userData.email,
-        avatar: userData.avatar,
         createdAt: userData.createdAt
       },
       stats: {
@@ -55,5 +62,27 @@ export default async function handler(req, res) {
     console.error('Error fetching profile:', error);
     res.writeHead(500, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Failed to fetch profile data' }));
+  }
+}
+
+async function setNickname(req, res, user) {
+  const reply = (status, body) => {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(body));
+  };
+  const taken = () => reply(409, { error: 'Someone already has that nickname.' });
+
+  const { nickname, error } = parseNickname(req.body?.nickname);
+  if (error) return reply(400, { error });
+
+  try {
+    if (await isNicknameTaken(nickname, user.id)) return taken();
+
+    const updated = await prisma.user.update({ where: { id: user.id }, data: { nickname } });
+    reply(200, { ...serializePublicUser(updated), nickname: updated.nickname });
+  } catch (err) {
+    if (err.code === 'P2002') return taken(); // taken since we looked
+    console.error('Error setting nickname:', err);
+    reply(500, { error: 'Failed to save nickname' });
   }
 }

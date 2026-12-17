@@ -65,7 +65,7 @@ const Layout = ({ children }) => {
                     className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
                   >
                     <span className="text-sm font-medium text-slate-700 truncate max-w-20 sm:max-w-none">
-                      {user.email}
+                      {user.nickname || user.email}
                     </span>
                     <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
                   </button>

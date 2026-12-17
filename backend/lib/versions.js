@@ -1,3 +1,5 @@
+import { publicName } from './public-user.js';
+
 /**
  * Translating the same passage into the same language again is a new version
  * of your rendering, not a second opinion. There is no version column: a
@@ -47,7 +49,7 @@ export function critiqueCandidates(translations, userId, skippedIds = new Set())
 /** A thread as the client shows it. Needs `translator` and `comments` loaded. */
 export const serializeThread = (versions) => ({
   translatorId: versions[0].translatorId,
-  createdBy: versions[0].translator.name || 'Anonymous',
+  createdBy: publicName(versions[0].translator),
   targetLanguage: versions[0].targetLanguage,
   versions: versions.map((version) => ({
     id: version.id,
