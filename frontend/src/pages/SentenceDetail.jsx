@@ -72,6 +72,7 @@ const SentenceView = ({ id }) => {
   const [error, setError] = useState(null);
   const [revealed, setRevealed] = useState(!!location.state?.reveal);
   const [revising, setRevising] = useState(false);
+  const [addingLanguage, setAddingLanguage] = useState(false);
 
   const load = useCallback(async () => {
     setSentence(await sentenceService.getSentence(id));
@@ -139,7 +140,6 @@ const SentenceView = ({ id }) => {
       </header>
 
       <div className="flex flex-wrap items-center gap-1 pt-4">
-        <span className="text-sm text-slate-500 mr-1">Into</span>
         {languages.map((code) => (
           <button
             key={code}
@@ -153,16 +153,27 @@ const SentenceView = ({ id }) => {
             {code}
           </button>
         ))}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const code = new FormData(e.currentTarget).get('code').trim();
-            if (code) chooseLanguage(code);
-            e.currentTarget.reset();
-          }}
-        >
-          <Input name="code" placeholder="other…" aria-label="Another target language" className="h-8 w-24" />
-        </form>
+        {user && !addingLanguage && (
+          <button
+            type="button"
+            onClick={() => setAddingLanguage(true)}
+            className="px-2.5 py-1 rounded-md text-sm text-slate-500 hover:bg-slate-100"
+          >
+            + language
+          </button>
+        )}
+        {addingLanguage && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const code = new FormData(e.currentTarget).get('code').trim();
+              if (code) chooseLanguage(code);
+              setAddingLanguage(false);
+            }}
+          >
+            <Input name="code" autoFocus placeholder="e.g. fr" aria-label="Another target language" className="h-8 w-24" />
+          </form>
+        )}
       </div>
 
       {!user && (

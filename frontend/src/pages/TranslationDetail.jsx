@@ -20,8 +20,8 @@ const TranslationDetail = () => {
   const [bookmarkId, setBookmarkId] = useState(null);
 
   // Set by the reading view so "back" returns to the book being read.
-  const backTo = location.state?.from || '/feed';
-  const backLabel = location.state?.from ? 'Back to the book' : 'Back to feed';
+  const backTo = location.state?.from || '/';
+  const backLabel = location.state?.from ? 'Back to the book' : 'All sentences';
 
   useEffect(() => {
     const load = async () => {
@@ -81,8 +81,8 @@ const TranslationDetail = () => {
     return (
       <div className="text-center py-12">
         <p className="text-slate-500">{error || 'Translation not found.'}</p>
-        <Link to="/feed" className="text-teal-600 hover:underline text-sm mt-4 inline-block">
-          Back to feed
+        <Link to="/" className="text-teal-600 hover:underline text-sm mt-4 inline-block">
+          All sentences
         </Link>
       </div>
     );

@@ -128,8 +128,8 @@ const Bookmarks = () => {
               <BookmarkIcon className="w-16 h-16 text-slate-300 mx-auto mb-4" />
               <p className="text-slate-500">You haven't bookmarked any translations yet.</p>
               <p className="text-sm text-slate-400 mt-2">
-                <Link to="/feed" className="text-teal-600 hover:text-teal-700">
-                  Visit the feed
+                <Link to="/" className="text-teal-600 hover:text-teal-700">
+                  Browse sentences
                 </Link> to discover and bookmark translations.
               </p>
             </div>

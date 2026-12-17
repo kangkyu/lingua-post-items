@@ -6,6 +6,7 @@ import { fontClassFor } from '@/lib/fonts';
 import { Button } from '@/components/ui/button';
 import RenderingThread from '@/components/RenderingThread';
 import { Shuffle } from 'lucide-react';
+import LanguageSelect from '@/components/LanguageSelect';
 
 /** Someone else's translation at random: critique it, or pass, then the next. */
 const Nitpick = () => {
@@ -65,22 +66,11 @@ const Nitpick = () => {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="text-sm text-slate-500 mr-1">Translated into</span>
-          {['', ...languages].map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={code === language}
-              onClick={() => setSearchParams(code ? { lang: code } : {}, { replace: true })}
-              className={`px-2.5 py-1 rounded-md text-sm ${
-                code === language ? 'bg-teal-50 text-teal-700 font-medium' : 'text-slate-500 hover:bg-slate-100'
-              }`}
-            >
-              {code || 'any'}
-            </button>
-          ))}
-        </div>
+        <LanguageSelect
+          languages={languages}
+          value={language}
+          onChange={(code) => setSearchParams(code ? { lang: code } : {}, { replace: true })}
+        />
         {status === 'ready' && nitpick && (
           <Button
             onClick={next}
@@ -88,7 +78,7 @@ const Nitpick = () => {
             className={posted ? 'bg-teal-700 hover:bg-teal-800' : ''}
           >
             <Shuffle className="w-4 h-4 mr-2" />
-            {posted ? 'Next translation' : 'Skip this one'}
+            {posted ? 'Next' : 'Skip'}
           </Button>
         )}
       </div>
@@ -138,6 +128,7 @@ const Nitpick = () => {
           <RenderingThread
             key={nitpick.translationId}
             thread={nitpick.thread}
+            startOpen
             onCommentCountChange={(delta) => { if (delta > 0) setPosted(true); }}
           />
         </>

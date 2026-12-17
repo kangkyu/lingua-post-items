@@ -14,8 +14,8 @@ const AuthCallback = () => {
   useEffect(() => {
     if (handled.current) return;
     handled.current = true;
-    handleAuthCallback().then((result) => {
-      navigate(result.success ? '/feed' : '/');
+    handleAuthCallback().then(() => {
+      navigate('/');
     });
   }, [handleAuthCallback, navigate]);
 

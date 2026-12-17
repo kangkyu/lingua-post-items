@@ -4,9 +4,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
   Quote,
-  Shuffle,
-  Home,
-  PlusCircle,
   Bookmark,
   BookOpen,
   User,
@@ -24,10 +21,6 @@ const Layout = ({ children }) => {
 
   const navigationItems = [
     { title: 'Sentences', url: '/', icon: Quote },
-    { title: 'Nitpick', url: '/nitpick', icon: Shuffle },
-    { title: 'Feed', url: '/feed', icon: Home },
-    { title: 'Add a sentence', url: '/share', icon: PlusCircle },
-    { title: 'Bookmarks', url: '/bookmarks', icon: Bookmark },
     { title: 'Read', url: '/read', icon: BookOpen },
   ];
 
@@ -94,6 +87,14 @@ const Layout = ({ children }) => {
                         >
                           <User className="w-4 h-4" />
                           <span>Dashboard</span>
+                        </Link>
+                        <Link
+                          to="/bookmarks"
+                          className="flex items-center space-x-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          <Bookmark className="w-4 h-4" />
+                          <span>Bookmarks</span>
                         </Link>
                         <button
                           onClick={() => {

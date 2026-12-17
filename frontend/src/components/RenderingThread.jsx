@@ -5,7 +5,7 @@ import CommentSection from '@/components/CommentSection';
 import { fontClassFor } from '@/lib/fonts';
 
 /** One person's rendering of a sentence: its versions, and the nitpicks on each. */
-const RenderingThread = ({ thread, isMine, onCommentCountChange }) => {
+const RenderingThread = ({ thread, isMine, startOpen = false, onCommentCountChange }) => {
   const { user } = useAuth();
   const { versions } = thread;
   const [selectedId, setSelectedId] = useState(null); // null follows the newest version
@@ -43,6 +43,7 @@ const RenderingThread = ({ thread, isMine, onCommentCountChange }) => {
               <button
                 key={version.id}
                 type="button"
+                aria-label={`Version ${index + 1}`}
                 aria-pressed={version.id === current.id}
                 onClick={() => { setSelectedId(version.id); setQuote(''); }}
                 className={`px-2 py-1 rounded-md text-xs ${
@@ -51,7 +52,7 @@ const RenderingThread = ({ thread, isMine, onCommentCountChange }) => {
                     : 'text-slate-500 hover:bg-slate-100'
                 }`}
               >
-                Version {index + 1}
+                v{index + 1}
               </button>
             ))}
           </div>
@@ -74,9 +75,8 @@ const RenderingThread = ({ thread, isMine, onCommentCountChange }) => {
         roomy={!isMine}
         quote={quote}
         onClearQuote={() => setQuote('')}
-        emptyText={user && !isMine
-          ? 'No nitpicks yet. Select any words above to pick at them.'
-          : 'No nitpicks yet.'}
+        openLabel={startOpen ? undefined : (isMine ? 'Reply' : 'Nitpick')}
+        emptyText={startOpen ? 'Select any words above to quote them.' : ''}
         placeholder={isMine ? 'Reply or explain your choice…' : 'What would you change, and why?'}
       />
     </section>

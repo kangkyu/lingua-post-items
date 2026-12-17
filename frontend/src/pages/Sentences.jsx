@@ -3,18 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { sentenceService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
-import { Plus, MessageCircle, Shuffle } from 'lucide-react';
+import { Shuffle } from 'lucide-react';
+import LanguageSelect from '@/components/LanguageSelect';
 
 const isMine = (rendering, user) => !!user && rendering.translatorId === user.id;
 
 // What each tab keeps, given the renderings in the chosen language.
 const VIEWS = {
   all: { label: 'All', keep: () => true, empty: 'No sentences here yet.' },
-  nitpick: {
-    label: 'Needs nitpicks',
-    keep: (renderings, user) => renderings.some((r) => r.nitsCount === 0 && !isMine(r, user)),
-    empty: 'Everything here has been nitpicked.',
-  },
   translate: {
     label: 'Untranslated',
     keep: (renderings) => renderings.length === 0,
@@ -35,11 +31,7 @@ const pillClass = (active) =>
   }`;
 
 const SentenceRow = ({ sentence, renderings, language, view, user }) => {
-  // Lead with the rendering this tab is about.
-  const featured =
-    (view === 'mine' && renderings.find((r) => isMine(r, user))) ||
-    (view === 'nitpick' && renderings.find((r) => r.nitsCount === 0 && !isMine(r, user))) ||
-    renderings[0];
+  const featured = (view === 'mine' && renderings.find((r) => isMine(r, user))) || renderings[0];
   const nits = renderings.reduce((sum, r) => sum + r.nitsCount, 0);
   const lang = language || featured?.targetLanguage;
 
@@ -47,7 +39,6 @@ const SentenceRow = ({ sentence, renderings, language, view, user }) => {
     <li>
       <Link
         to={`/sentences/${sentence.id}${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`}
-        state={{ reveal: view === 'nitpick' }}
         className="block py-6 group"
       >
         <p className={`text-lg leading-relaxed text-slate-900 group-hover:text-teal-800 transition-colors ${fontClassFor(sentence.sourceLanguage, 'font-reader')}`}>
@@ -58,20 +49,14 @@ const SentenceRow = ({ sentence, renderings, language, view, user }) => {
             {featured.text}
           </p>
         )}
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-          <span>{sentence.sourceName}</span>
-          <span>{sentence.sourceLanguage} → {lang || '?'}</span>
-          {renderings.length === 0 ? (
-            <span className="text-teal-700">Be the first to translate it</span>
-          ) : (
-            <>
-              <span>{renderings.length} {renderings.length === 1 ? 'translation' : 'translations'}</span>
-              <span className="inline-flex items-center gap-1">
-                <MessageCircle className="w-3 h-3" />
-                {nits} {nits === 1 ? 'nitpick' : 'nitpicks'}
-              </span>
-            </>
-          )}
+        <p className="mt-3 text-xs text-slate-500">
+          {[
+            sentence.sourceName,
+            renderings.length === 0
+              ? 'Not translated yet'
+              : `${renderings.length} ${renderings.length === 1 ? 'translation' : 'translations'}`,
+            nits > 0 && `${nits} ${nits === 1 ? 'nitpick' : 'nitpicks'}`,
+          ].filter(Boolean).join(' · ')}
         </p>
       </Link>
     </li>
@@ -125,7 +110,7 @@ const Sentences = () => {
         <div>
           <h1 className="font-reader text-3xl text-slate-900">Sentences worth arguing over</h1>
           <p className="text-slate-600 mt-2 max-w-prose">
-            Bring a sentence you love, translate it, and let others nitpick your wording until it is right.
+            Translate a sentence you love. Let others nitpick it.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
@@ -140,7 +125,6 @@ const Sentences = () => {
             to="/share"
             className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium"
           >
-            <Plus className="w-4 h-4" />
             Add a sentence
           </Link>
         </div>
@@ -160,20 +144,9 @@ const Sentences = () => {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="text-sm text-slate-500 mr-1">Into</span>
-          {['', ...languages].map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={language === code}
-              onClick={() => setParam('lang', code)}
-              className={pillClass(language === code)}
-            >
-              {code || 'any'}
-            </button>
-          ))}
-        </div>
+        {languages.length > 1 && (
+          <LanguageSelect languages={languages} value={language} onChange={(code) => setParam('lang', code)} />
+        )}
       </div>
 
       {loading && <p className="text-center text-slate-500 py-12">Loading…</p>}

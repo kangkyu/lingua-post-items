@@ -164,7 +164,7 @@ const Share = () => {
         return;
       }
 
-      navigate('/feed');
+      navigate('/');
     } catch (error) {
       console.error(`Failed to ${isEditMode ? 'update' : 'create'} translation:`, error);
       alert(`Failed to ${isEditMode ? 'update' : 'create'} translation. Please try again.`);
