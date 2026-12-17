@@ -1,4 +1,4 @@
-# Translaticism
+# lingua-post-items
 
 A modern translation management platform built with React and Google Auth, designed to help users create, share, and discover translations in a collaborative environment.
 
