@@ -13,7 +13,7 @@
     "dev": "turbo dev --filter=frontend",
     "build": "cd backend && npm run build",
     "lint": "turbo lint",
-    "test:system": "npm run test:system --workspace=e2e --",
+    "test:system": "npm test --workspace=e2e --",
     "preview": "turbo preview --filter=frontend",
     "dev:all": "npm run dev:frontend & npm run dev:backend",
     "dev:frontend": "turbo dev --filter=frontend",
