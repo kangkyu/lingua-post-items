@@ -117,6 +117,14 @@ const TranslationDetail = () => {
 
       <Card>
         <CardContent className="space-y-4 pt-6">
+          <Link
+            to={`/sentences/${translation.passageId}?lang=${encodeURIComponent(translation.targetLanguage)}`}
+            state={{ reveal: true }}
+            className="text-sm text-teal-700 hover:underline"
+          >
+            Compare versions and nitpick
+          </Link>
+
           <div className="p-4 bg-slate-50 rounded-lg">
             <h2 className="font-medium text-slate-700 mb-2">
               Original ({translation.sourceLanguage})

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { translationService, passageService } from '@/lib/api';
+import { translationService, passageService, sentenceService } from '@/lib/api';
 import { API_BASE_URL } from '@/lib/config.js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -124,8 +124,8 @@ const Share = () => {
     return (
       <div className="text-center py-12">
         <Languages className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-        <h2 className="text-xl font-semibold text-slate-700 mb-2">Sign in to Share Translations</h2>
-        <p className="text-slate-500">You need to be signed in to create and share translations.</p>
+        <h2 className="text-xl font-semibold text-slate-700 mb-2">Sign in to add a sentence</h2>
+        <p className="text-slate-500">You need to be signed in to add sentences and translate them.</p>
       </div>
     );
   }
@@ -154,8 +154,14 @@ const Share = () => {
         await translationService.updateTranslation(editId, translationData, sessionToken);
         alert('Translation updated successfully!');
       } else {
-        await translationService.createTranslation(translationData, sessionToken);
-        alert('Translation created successfully!');
+        // Your own translation is optional: a sentence can be posted for
+        // others to take the first try at.
+        const language = formData.targetLanguage.trim();
+        const sentenceId = formData.translatedText.trim()
+          ? (await translationService.createTranslation(translationData, sessionToken)).passageId
+          : (await sentenceService.createSentence(translationData, sessionToken)).id;
+        navigate(`/sentences/${sentenceId}${language ? `?lang=${encodeURIComponent(language)}` : ''}`);
+        return;
       }
 
       navigate('/feed');
@@ -179,16 +185,16 @@ const Share = () => {
     <div className="max-w-2xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-slate-900 mb-2">
-          {isEditMode ? 'Edit Translation' : 'Share a Translation'}
+          {isEditMode ? 'Edit Translation' : 'Add a sentence you love'}
         </h1>
         <p className="text-slate-600">
-          {isEditMode ? 'Update your translation details.' : 'Add a new translation to help others learn.'}
+          {isEditMode ? 'Update your translation details.' : 'Translate it yourself and invite nitpicks, or leave it for others to try first.'}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>{isEditMode ? 'Edit Translation' : 'Create Translation'}</CardTitle>
+          <CardTitle>{isEditMode ? 'Edit Translation' : 'The sentence'}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -227,7 +233,7 @@ const Share = () => {
                   value={formData.targetLanguage}
                   onChange={(e) => setFormData({ ...formData, targetLanguage: e.target.value })}
                   placeholder="e.g., es"
-                  required
+                  required={isEditMode || !!formData.translatedText.trim()}
                 />
               </div>
             </div>
@@ -250,7 +256,7 @@ const Share = () => {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="block text-sm font-medium text-slate-700">
-                  Your Translation
+                  Your Translation{isEditMode ? '' : ' (Optional)'}
                 </label>
                 <Button
                   type="button"
@@ -284,7 +290,7 @@ const Share = () => {
                 value={formData.translatedText}
                 onChange={(e) => setFormData({ ...formData, translatedText: e.target.value })}
                 placeholder="Enter your translation..."
-                required
+                required={isEditMode}
               />
             </div>
 
@@ -309,7 +315,7 @@ const Share = () => {
               <Send className="w-4 h-4 mr-2" />
               {isSubmitting
                 ? (isEditMode ? 'Updating...' : 'Creating...')
-                : (isEditMode ? 'Update Translation' : 'Share Translation')
+                : (isEditMode ? 'Update Translation' : 'Add sentence')
               }
             </Button>
           </form>

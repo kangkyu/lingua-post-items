@@ -159,7 +159,7 @@ const UntranslatedPassage = ({ passage, user, language, sourceLanguage }) => (
     {passage.text}
     {user && (
       <Link
-        to={`/share?passage=${passage.id}${language ? `&lang=${encodeURIComponent(language)}` : ''}`}
+        to={`/sentences/${passage.id}${languageQuery(language)}`}
         className="not-italic inline-flex items-center gap-1 ml-2 text-xs text-teal-600 hover:text-teal-700 align-middle"
       >
         <PlusCircle className="w-3 h-3" />

@@ -2,6 +2,9 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import Layout from '@/components/Layout';
+import Sentences from '@/pages/Sentences';
+import SentenceDetail from '@/pages/SentenceDetail';
+import Nitpick from '@/pages/Nitpick';
 import Feed from '@/pages/Feed';
 import Share from '@/pages/Share';
 import Profile from '@/pages/Profile';
@@ -22,7 +25,9 @@ function App() {
           <Route path="/*" element={
             <Layout>
               <Routes>
-                <Route path="/" element={<Feed />} />
+                <Route path="/" element={<Sentences />} />
+                <Route path="/sentences/:id" element={<SentenceDetail />} />
+                <Route path="/nitpick" element={<Nitpick />} />
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/share" element={<Share />} />
                 <Route path="/dashboard" element={<Profile />} />

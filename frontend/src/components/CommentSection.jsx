@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { commentService } from '@/lib/api';
+import { formatNit, parseNit } from '@/lib/nits';
 
 function timeAgo(dateString) {
   const seconds = Math.floor((Date.now() - new Date(dateString)) / 1000);
@@ -18,7 +19,30 @@ function timeAgo(dateString) {
   return new Date(dateString).toLocaleDateString();
 }
 
-const CommentSection = ({ translationId, onCountChange }) => {
+const CommentBody = ({ text }) => {
+  const { quote, note } = parseNit(text);
+  return (
+    <>
+      {quote && (
+        <p className="text-sm text-slate-800 break-words">
+          <mark className="bg-amber-100 px-1 rounded-sm">{quote}</mark>
+        </p>
+      )}
+      <p className="text-sm text-slate-700 break-words whitespace-pre-line">{note}</p>
+    </>
+  );
+};
+
+// `quote` is the part of the translation the next comment is about, if any.
+const CommentSection = ({
+  translationId,
+  onCountChange,
+  quote = '',
+  onClearQuote,
+  emptyText = 'No comments yet.',
+  placeholder = 'Add a comment...',
+  roomy = false, // a full-size box, where writing the comment is the main act
+}) => {
   const { user, sessionToken } = useAuth();
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
@@ -45,9 +69,10 @@ const CommentSection = ({ translationId, onCountChange }) => {
 
     setSubmitting(true);
     try {
-      const comment = await commentService.create({ translationId, text: text.trim() }, sessionToken);
+      const comment = await commentService.create({ translationId, text: formatNit(quote, text) }, sessionToken);
       setComments(prev => [...prev, comment]);
       setText('');
+      onClearQuote?.();
       onCountChange?.(1);
     } catch (err) {
       console.error('Failed to create comment:', err);
@@ -73,7 +98,7 @@ const CommentSection = ({ translationId, onCountChange }) => {
   return (
     <div className="mt-3 pt-3 border-t border-slate-200 space-y-3">
       {comments.length === 0 && (
-        <p className="text-xs text-slate-400">No comments yet.</p>
+        <p className="text-xs text-slate-400">{emptyText}</p>
       )}
 
       {comments.map(comment => (
@@ -101,19 +126,29 @@ const CommentSection = ({ translationId, onCountChange }) => {
                 </button>
               )}
             </div>
-            <p className="text-sm text-slate-700 break-words">{comment.text}</p>
+            <CommentBody text={comment.text} />
           </div>
         </div>
       ))}
 
+      {user && quote && (
+        <p className="text-sm text-slate-600">
+          About <mark className="bg-amber-100 px-1 rounded-sm">{quote}</mark>{' '}
+          <button type="button" onClick={onClearQuote} className="text-slate-500 hover:underline">
+            clear
+          </button>
+        </p>
+      )}
+
       {user && (
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form onSubmit={handleSubmit} className={roomy ? 'space-y-2' : 'flex gap-2'}>
           <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Add a comment..."
-            className="text-sm min-h-[2.5rem] h-10 resize-none flex-1"
-            rows={1}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            className={roomy ? 'text-base' : 'text-sm min-h-[2.5rem] h-10 resize-none flex-1'}
+            rows={roomy ? 4 : 1}
           />
           <Button type="submit" size="sm" disabled={!text.trim() || submitting}>
             Post

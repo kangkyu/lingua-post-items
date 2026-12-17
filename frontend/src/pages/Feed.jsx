@@ -276,7 +276,7 @@ const Feed = () => {
                         variant="ghost"
                         size="sm"
                         className="text-teal-600 hover:text-teal-700 h-7 px-2 shrink-0"
-                        onClick={() => navigate(`/share?template=${firstTranslation.id}`)}
+                        onClick={() => navigate(`/sentences/${firstTranslation.passageId}?lang=${encodeURIComponent(firstTranslation.targetLanguage)}`)}
                       >
                         <Plus className="w-3 h-3 mr-1" />
                         Add translation

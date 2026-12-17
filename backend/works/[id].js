@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { serializePassage } from '../lib/serialize.js';
+import { latestVersions } from '../lib/versions.js';
 
 /**
  * GET /works/:id
@@ -41,7 +42,8 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify({ error: 'Work not found' }));
     }
 
-    const passages = work.passages.map(serializePassage);
+    const passages = work.passages.map((passage) =>
+      serializePassage({ ...passage, translations: latestVersions(passage.translations) }));
 
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({

@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
+  Quote,
+  Shuffle,
   Home,
   PlusCircle,
   Bookmark,
@@ -21,10 +23,12 @@ const Layout = ({ children }) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const navigationItems = [
+    { title: 'Sentences', url: '/', icon: Quote },
+    { title: 'Nitpick', url: '/nitpick', icon: Shuffle },
     { title: 'Feed', url: '/feed', icon: Home },
-    { title: 'Share Translation', url: '/share', icon: PlusCircle },
-    { title: 'My Bookmarks', url: '/bookmarks', icon: Bookmark },
-    { title: 'Read in Target language', url: '/read', icon: BookOpen },
+    { title: 'Add a sentence', url: '/share', icon: PlusCircle },
+    { title: 'Bookmarks', url: '/bookmarks', icon: Bookmark },
+    { title: 'Read', url: '/read', icon: BookOpen },
   ];
 
   return (
@@ -45,7 +49,7 @@ const Layout = ({ children }) => {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-8">
+            <nav className="hidden lg:flex space-x-1">
               {navigationItems.map((item) => (
                 <Link
                   key={item.title}
@@ -116,7 +120,7 @@ const Layout = ({ children }) => {
               )}
 
               {/* Mobile menu button */}
-              <div className="md:hidden">
+              <div className="lg:hidden">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -135,7 +139,7 @@ const Layout = ({ children }) => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-200">
+          <div className="lg:hidden bg-white border-t border-slate-200">
             <div className="px-4 py-2 space-y-1">
               {navigationItems.map((item) => (
                 <Link

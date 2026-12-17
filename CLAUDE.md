@@ -67,11 +67,18 @@ if (authResult.error) {
 const user = authResult.user;
 ```
 
+### The Nitpick Loop
+
+Modelled on early Exercism, with favourite sentences instead of code: add a sentence (`/share`, own translation optional) → translate it → others nitpick the wording → post a better version.
+
+- `/` lists sentences (`GET /sentences`); `/sentences/:id` is one sentence with every rendering and its versions
+- `/nitpick` serves someone else's translation at random to critique (`GET /nitpicks/random`), preferring those nobody has nitpicked
+
 ### Frontend Structure
 
 - **Routing**: React Router v7 in `App.jsx`
 - **State Management**: React Context for auth (`contexts/AuthContext.jsx`), session in localStorage
-- **API calls**: `lib/api.js` - native `fetch()` client with `VITE_API_ROOT_URL` base URL. Service modules: `translationService`, `workService`, `passageService`, `bookmarkService`, `commentService`, `profileService`, `userService`
+- **API calls**: `lib/api.js` - native `fetch()` client with `VITE_API_ROOT_URL` base URL. Service modules: `sentenceService`, `nitpickService`, `translationService`, `workService`, `passageService`, `bookmarkService`, `commentService`, `profileService`, `userService`
 - **Path alias**: `@` → `./src` (configured in `vite.config.js`)
 - **Auth flow**: Google OAuth → backend validates token → returns JWT → stored in localStorage
 
@@ -85,6 +92,8 @@ The source text is separate from the translations of it:
 - **`Passage`** — one sentence/paragraph of a Work, in the original language, ordered by `position` (unique per work), with optional `chapter`, `pageNumber`, `context`. **A passage can have zero translations** — that is how an untranslated chapter is represented.
 - **`Translation`** — one person's rendering of one Passage (`text`, `targetLanguage`, `translatorId`). Several translations of the same passage and language are expected, not a conflict; that is the comparison the feed shows.
 - `Bookmark` and `Comment` point at a Translation. Composite unique on bookmarks: `(userId, translationId)`.
+- **Versions are derived, not stored.** The same translator translating the same passage into the same language again is a new version of their rendering. `backend/lib/versions.js` groups them into threads; the feed and reading view show only the latest version, `/sentences/:id` shows them all.
+- **A nitpick is a `Comment` by someone other than the translator.** One aimed at particular words stores them as a leading `> quoted words` line in the text (`frontend/src/lib/nits.js`).
 - Cascade deletes on all foreign keys.
 - Prisma client is a singleton via `backend/lib/prisma.js` (uses `globalThis` to prevent multiple instances in dev)
 
