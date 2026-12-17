@@ -11,7 +11,9 @@ test('add a sentence, translate it, then improve it', async ({ create, pageFor }
 
   // No translation was given, so the next step is to write one.
   await expect(page).toHaveURL(/\/sentences\/\d+$/);
-  await page.getByLabel('Translate into').fill('es');
+  const languages = page.getByRole('group', { name: 'Translate into' });
+  await expect(languages.getByRole('radio')).toHaveCount(3); // not en, the original's own
+  await languages.getByLabel('es').check();
   await page.getByLabel('Your translation').fill('Primer intento');
   await page.getByRole('button', { name: 'Post translation' }).click();
 
@@ -42,9 +44,20 @@ test('adding a sentence together with a translation opens its page', async ({ cr
   const page = await pageFor(await create.user('Ada'));
 
   await page.goto('/share');
-  await page.getByPlaceholder('e.g., es').fill('es');
+  const targets = page.getByRole('group', { name: 'Target language' });
+  await targets.getByLabel('es').check();
+
+  // Choosing the same language for the original takes it off the targets.
+  await page.getByRole('group', { name: 'Source language' }).getByLabel('es').check();
+  await expect(targets.getByLabel('es')).toHaveCount(0);
+  await page.getByRole('group', { name: 'Source language' }).getByLabel('en').check();
+
+  // With a translation, a target has to be chosen.
   await page.getByPlaceholder('Enter the original text...').fill('Call me Ishmael.');
   await page.getByPlaceholder('Enter your translation...').fill('Llamadme Ismael.');
+  await page.getByRole('button', { name: 'Add sentence' }).click();
+  await expect(page).toHaveURL('/share');
+  await targets.getByLabel('es').check();
   await page.getByRole('button', { name: 'Add sentence' }).click();
 
   await expect(page).toHaveURL(/\/translations\/\d+$/);
