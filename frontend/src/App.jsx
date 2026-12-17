@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from '@/contexts/AuthContext';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import Layout from '@/components/Layout';
+import Landing from '@/pages/Landing';
 import Sentences from '@/pages/Sentences';
 import Translate from '@/pages/Translate';
 import Nitpick from '@/pages/Nitpick';
@@ -12,6 +13,13 @@ import Bookmarks from '@/pages/Bookmarks';
 import Read from '@/pages/Read';
 import TranslationDetail from '@/pages/TranslationDetail';
 import AuthCallback from '@/pages/AuthCallback';
+
+// Visitors get the landing page; anyone signed in goes straight to work.
+const Home = () => {
+  const { user, loading } = useAuth();
+  if (user) return <Navigate to="/translations" replace />;
+  return loading ? null : <Landing />;
+};
 
 function App() {
   return (
@@ -25,7 +33,8 @@ function App() {
           <Route path="/*" element={
             <Layout>
               <Routes>
-                <Route path="/" element={<Sentences />} />
+                <Route path="/" element={<Home />} />
+                <Route path="/translations" element={<Sentences />} />
                 <Route path="/sentences/:id" element={<Translate />} />
                 <Route path="/nitpick" element={<Nitpick />} />
                 <Route path="/feed" element={<Feed />} />

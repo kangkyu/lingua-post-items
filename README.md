@@ -1,4 +1,4 @@
-# Lingua Post - Translation Management Platform
+# Translaticism
 
 A modern translation management platform built with React and Google Auth, designed to help users create, share, and discover translations in a collaborative environment.
 

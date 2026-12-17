@@ -20,7 +20,7 @@ const TranslationDetail = () => {
   const [bookmarkId, setBookmarkId] = useState(null);
 
   // Set by the reading view so "back" returns to the book being read.
-  const backTo = location.state?.from || '/';
+  const backTo = location.state?.from || '/translations';
   const backLabel = location.state?.from ? 'Back to the book' : 'All translations';
 
   // The id names one version; its siblings arrive with it, so moving between
@@ -77,7 +77,7 @@ const TranslationDetail = () => {
     return (
       <div className="text-center py-12">
         <p className="text-slate-600">{error}</p>
-        <Link to="/" className="text-teal-700 hover:underline text-sm mt-4 inline-block">
+        <Link to="/translations" className="text-teal-700 hover:underline text-sm mt-4 inline-block">
           All translations
         </Link>
       </div>
