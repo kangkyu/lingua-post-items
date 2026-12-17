@@ -30,7 +30,14 @@ npm run build
 
 # Run backend tests (Vitest + Supertest, uses .env.test)
 cd backend && npm run test
+
+# Run system tests (Playwright, real frontend + backend in a browser)
+npm run test:system
+npm run test:system -- nitpicking        # one file
+npm run test:system -- --ui              # watch them run
 ```
+
+System tests live in `e2e/`. They need a local PostgreSQL on port 5432 and, once, `cd e2e && npx playwright install chromium`. They start their own servers (ports 3977 and 5977) and **wipe their database before every test**, so `e2e/support/env.js` refuses anything but a local database named `translaticism_test`; never loosen that check, since `backend/.env` is production. `E2E_DATABASE_URL` overrides the user, password or port.
 
 ### Database Commands
 
@@ -118,7 +125,7 @@ Routes returning translations use `translationInclude` / `serializeTranslation` 
 
 ## Deployment
 
-Only the backend deploys automatically. GitHub Actions (`.github/workflows/ci.yml`) runs checks only (install, `prisma validate`, lint, backend tests, frontend build) on PRs and pushes to `master`; it deploys nothing and has no database credentials on purpose.
+Only the backend deploys automatically. GitHub Actions (`.github/workflows/ci.yml`) runs checks only (install, `prisma validate`, lint, backend tests, frontend build, and system tests against a throwaway Postgres container) on PRs and pushes to `master`; it deploys nothing and has no production credentials on purpose.
 
 - **Backend**: Firebase App Hosting (`apphosting.yaml`), backend id `lingua-stagify-backend`. Deploys on push to `master` — runs `prisma generate`, then `prisma migrate deploy`, then `node server.js`. Pending migrations are applied to the production database on every deploy.
 - **Frontend**: Firebase Hosting (SPA rewrite to `/index.html`). **Manual** — a push does nothing. Deploy with:

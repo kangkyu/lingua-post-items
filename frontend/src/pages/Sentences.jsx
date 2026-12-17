@@ -69,7 +69,9 @@ const Sentences = () => {
     : 'all';
 
   const setParam = (name, value) => {
-    const next = new URLSearchParams(searchParams);
+    // From the address bar, not searchParams: that lags until the next render,
+    // and a second quick change would undo the first.
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(name, value);
     else next.delete(name);
     setSearchParams(next, { replace: true });
