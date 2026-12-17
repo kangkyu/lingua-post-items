@@ -120,6 +120,7 @@ const CommentSection = ({
               {user && user.id === comment.user.id && (
                 <button
                   onClick={() => handleDelete(comment.id)}
+                  aria-label="Delete comment"
                   className="text-slate-400 hover:text-red-500 ml-auto"
                 >
                   <Trash2 className="w-3 h-3" />
