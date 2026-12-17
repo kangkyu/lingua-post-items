@@ -114,11 +114,10 @@ const Nitpick = () => {
             <p className="mt-4 text-sm text-slate-600">
               {nitpick.sentence.sourceName} ({nitpick.sentence.sourceLanguage}){' '}
               <Link
-                to={`/sentences/${nitpick.sentence.id}?lang=${encodeURIComponent(nitpick.thread.targetLanguage)}`}
-                state={{ reveal: true }}
+                to={`/translations/${nitpick.translationId}`}
                 className="text-teal-700 hover:underline ml-2"
               >
-                See all translations
+                Open its page
               </Link>
             </p>
             {nitpick.sentence.context && (
@@ -128,7 +127,6 @@ const Nitpick = () => {
           <RenderingThread
             key={nitpick.translationId}
             thread={nitpick.thread}
-            startOpen
             onCommentCountChange={(delta) => { if (delta > 0) setPosted(true); }}
           />
         </>

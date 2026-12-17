@@ -48,6 +48,7 @@ async function list(res) {
           createdBy: current.translator.name || 'Anonymous',
           targetLanguage: current.targetLanguage,
           text: current.text,
+          createdAt: current.createdAt,
           version: versions.length,
           nitsCount: countNits(current),
         };

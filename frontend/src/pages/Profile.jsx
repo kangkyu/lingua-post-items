@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { profileService } from '@/lib/api';
+import { fontClassFor } from '@/lib/fonts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User as UserIcon, Calendar, Bookmark } from 'lucide-react';
 
@@ -97,7 +98,7 @@ const Profile = () => {
 
   const profileUser = profileData?.user;
   const stats = profileData?.stats || { translationsCount: 0, bookmarksCount: 0 };
-  const recentTranslations = profileData?.recentTranslations || [];
+  const translations = profileData?.translations || [];
   const createdAt = profileUser?.createdAt;
 
   return (
@@ -141,27 +142,37 @@ const Profile = () => {
         )}
       </div>
 
-      {/* Recent Activity */}
+      {/* One link per translation page */}
       <Card>
         <CardHeader>
-          <CardTitle>Recent Translations</CardTitle>
+          <CardTitle>Translations</CardTitle>
         </CardHeader>
         <CardContent>
-          {recentTranslations.length === 0 ? (
+          {translations.length === 0 ? (
             <p className="text-slate-500 text-center py-4">No translations yet</p>
           ) : (
-            <div className="space-y-4">
-              {recentTranslations.map((translation) => (
-                <div key={translation.id} className="border-b border-slate-200 pb-4 last:border-b-0">
-                  <p className="font-medium text-slate-800">
-                    "{translation.originalText}" → "{translation.translatedText}"
-                  </p>
-                  <p className="text-sm text-slate-600">
-                    {translation.sourceName ? `from ${translation.sourceName} • ` : ''}{formatRelativeTime(translation.createdAt)}
-                  </p>
-                </div>
+            <ul className="divide-y divide-slate-200">
+              {translations.map((translation) => (
+                <li key={translation.id}>
+                  <Link to={`/translations/${translation.id}`} className="block py-4 group">
+                    <p className={`text-slate-900 group-hover:text-teal-800 ${fontClassFor(translation.sourceLanguage, 'font-reader')}`}>
+                      {translation.originalText}
+                    </p>
+                    <p className={`mt-1 text-slate-600 break-keep ${fontClassFor(translation.targetLanguage, 'font-reader')}`}>
+                      {translation.translatedText}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-500">
+                      {[
+                        translation.sourceName,
+                        formatRelativeTime(translation.createdAt),
+                        translation.version > 1 && `v${translation.version}`,
+                        translation.nitsCount > 0 && `${translation.nitsCount} ${translation.nitsCount === 1 ? 'nitpick' : 'nitpicks'}`,
+                      ].filter(Boolean).join(' · ')}
+                    </p>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </CardContent>
       </Card>

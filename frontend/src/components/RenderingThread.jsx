@@ -4,15 +4,18 @@ import { useAuth } from '@/contexts/AuthContext';
 import CommentSection from '@/components/CommentSection';
 import { fontClassFor } from '@/lib/fonts';
 
-/** One person's rendering of a sentence: its versions, and the nitpicks on each. */
-const RenderingThread = ({ thread, isMine, startOpen = false, onCommentCountChange }) => {
+/**
+ * One person's rendering of a sentence: its versions, and the nitpicks on
+ * each. Pass versionId and onSelectVersion to choose the version from outside.
+ */
+const RenderingThread = ({ thread, isMine, versionId, onSelectVersion, onCommentCountChange }) => {
   const { user } = useAuth();
   const { versions } = thread;
   const [selectedId, setSelectedId] = useState(null); // null follows the newest version
   const [quote, setQuote] = useState('');
   const textRef = useRef(null);
 
-  const current = versions.find((v) => v.id === selectedId) || versions[versions.length - 1];
+  const current = versions.find((v) => v.id === (versionId ?? selectedId)) || versions[versions.length - 1];
 
   const captureSelection = () => {
     if (!user) return;
@@ -45,7 +48,7 @@ const RenderingThread = ({ thread, isMine, startOpen = false, onCommentCountChan
                 type="button"
                 aria-label={`Version ${index + 1}`}
                 aria-pressed={version.id === current.id}
-                onClick={() => { setSelectedId(version.id); setQuote(''); }}
+                onClick={() => { (onSelectVersion || setSelectedId)(version.id); setQuote(''); }}
                 className={`px-2 py-1 rounded-md text-xs ${
                   version.id === current.id
                     ? 'bg-teal-50 text-teal-700 font-medium'
@@ -75,8 +78,7 @@ const RenderingThread = ({ thread, isMine, startOpen = false, onCommentCountChan
         roomy={!isMine}
         quote={quote}
         onClearQuote={() => setQuote('')}
-        openLabel={startOpen ? undefined : (isMine ? 'Reply' : 'Nitpick')}
-        emptyText={startOpen ? 'Select any words above to quote them.' : ''}
+        emptyText={isMine || !user ? 'No nitpicks yet.' : 'Select any words above to quote them.'}
         placeholder={isMine ? 'Reply or explain your choice…' : 'What would you change, and why?'}
       />
     </section>

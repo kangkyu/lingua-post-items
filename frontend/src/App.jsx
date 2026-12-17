@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from '@/contexts/AuthContext';
 import Layout from '@/components/Layout';
 import Sentences from '@/pages/Sentences';
-import SentenceDetail from '@/pages/SentenceDetail';
+import Translate from '@/pages/Translate';
 import Nitpick from '@/pages/Nitpick';
 import Feed from '@/pages/Feed';
 import Share from '@/pages/Share';
@@ -26,7 +26,7 @@ function App() {
             <Layout>
               <Routes>
                 <Route path="/" element={<Sentences />} />
-                <Route path="/sentences/:id" element={<SentenceDetail />} />
+                <Route path="/sentences/:id" element={<Translate />} />
                 <Route path="/nitpick" element={<Nitpick />} />
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/share" element={<Share />} />

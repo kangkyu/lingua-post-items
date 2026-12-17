@@ -42,16 +42,12 @@ const CommentSection = ({
   emptyText = 'No comments yet.',
   placeholder = 'Add a comment...',
   roomy = false, // a full-size box, where writing the comment is the main act
-  openLabel, // when set, the box waits behind a button with this label
 }) => {
   const { user, sessionToken } = useAuth();
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [opened, setOpened] = useState(false);
-  // Quoting some words is asking to write about them.
-  const showForm = !openLabel || opened || !!quote;
 
   useEffect(() => {
     const fetchComments = async () => {
@@ -77,7 +73,6 @@ const CommentSection = ({
       setComments(prev => [...prev, comment]);
       setText('');
       onClearQuote?.();
-      setOpened(false);
       onCountChange?.(1);
     } catch (err) {
       console.error('Failed to create comment:', err);
@@ -145,13 +140,7 @@ const CommentSection = ({
         </p>
       )}
 
-      {user && !showForm && (
-        <Button type="button" variant="ghost" size="sm" onClick={() => setOpened(true)} className="-ml-3 text-teal-700">
-          {openLabel}
-        </Button>
-      )}
-
-      {user && showForm && (
+      {user && (
         <form onSubmit={handleSubmit} className={roomy ? 'space-y-2' : 'flex gap-2'}>
           <Textarea
             value={text}

@@ -157,14 +157,14 @@ const Share = () => {
         // Your own translation is optional: a sentence can be posted for
         // others to take the first try at.
         const language = formData.targetLanguage.trim();
-        const sentenceId = formData.translatedText.trim()
-          ? (await translationService.createTranslation(translationData, sessionToken)).passageId
-          : (await sentenceService.createSentence(translationData, sessionToken)).id;
-        navigate(`/sentences/${sentenceId}${language ? `?lang=${encodeURIComponent(language)}` : ''}`);
+        const page = formData.translatedText.trim()
+          ? `/translations/${(await translationService.createTranslation(translationData, sessionToken)).id}`
+          : `/sentences/${(await sentenceService.createSentence(translationData, sessionToken)).id}${language ? `?lang=${encodeURIComponent(language)}` : ''}`;
+        navigate(page);
         return;
       }
 
-      navigate('/');
+      navigate(`/translations/${editId}`);
     } catch (error) {
       console.error(`Failed to ${isEditMode ? 'update' : 'create'} translation:`, error);
       alert(`Failed to ${isEditMode ? 'update' : 'create'} translation. Please try again.`);

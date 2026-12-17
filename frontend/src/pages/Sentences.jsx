@@ -6,21 +6,10 @@ import { fontClassFor } from '@/lib/fonts';
 import { Shuffle } from 'lucide-react';
 import LanguageSelect from '@/components/LanguageSelect';
 
-const isMine = (rendering, user) => !!user && rendering.translatorId === user.id;
-
-// What each tab keeps, given the renderings in the chosen language.
 const VIEWS = {
-  all: { label: 'All', keep: () => true, empty: 'No sentences here yet.' },
-  translate: {
-    label: 'Untranslated',
-    keep: (renderings) => renderings.length === 0,
-    empty: 'Every sentence here has a translation.',
-  },
-  mine: {
-    label: 'Mine',
-    keep: (renderings, user) => renderings.some((r) => isMine(r, user)),
-    empty: 'You have not translated any of these yet.',
-  },
+  all: { label: 'Translations', empty: 'No translations here yet.' },
+  untranslated: { label: 'Untranslated', empty: 'Every sentence here has a translation.' },
+  mine: { label: 'Mine', empty: 'You have not translated any of these yet.' },
 };
 
 const pillClass = (active) =>
@@ -30,38 +19,34 @@ const pillClass = (active) =>
       : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
   }`;
 
-const SentenceRow = ({ sentence, renderings, language, view, user }) => {
-  const featured = (view === 'mine' && renderings.find((r) => isMine(r, user))) || renderings[0];
-  const nits = renderings.reduce((sum, r) => sum + r.nitsCount, 0);
-  const lang = language || featured?.targetLanguage;
-
-  return (
-    <li>
-      <Link
-        to={`/sentences/${sentence.id}${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`}
-        className="block py-6 group"
-      >
-        <p className={`text-lg leading-relaxed text-slate-900 group-hover:text-teal-800 transition-colors ${fontClassFor(sentence.sourceLanguage, 'font-reader')}`}>
-          {sentence.text}
+// One person's translation, or a sentence still waiting for its first.
+const Row = ({ sentence, rendering, language }) => (
+  <li>
+    <Link
+      to={rendering
+        ? `/translations/${rendering.translationId}`
+        : `/sentences/${sentence.id}${language ? `?lang=${encodeURIComponent(language)}` : ''}`}
+      className="block py-6 group"
+    >
+      <p className={`text-lg leading-relaxed text-slate-900 group-hover:text-teal-800 transition-colors ${fontClassFor(sentence.sourceLanguage, 'font-reader')}`}>
+        {sentence.text}
+      </p>
+      {rendering && (
+        <p className={`mt-2 leading-relaxed text-slate-600 break-keep ${fontClassFor(rendering.targetLanguage, 'font-reader')}`}>
+          {rendering.text}
         </p>
-        {featured && (
-          <p className={`mt-2 leading-relaxed text-slate-600 break-keep ${fontClassFor(featured.targetLanguage, 'font-reader')}`}>
-            {featured.text}
-          </p>
-        )}
-        <p className="mt-3 text-xs text-slate-500">
-          {[
-            sentence.sourceName,
-            renderings.length === 0
-              ? 'Not translated yet'
-              : `${renderings.length} ${renderings.length === 1 ? 'translation' : 'translations'}`,
-            nits > 0 && `${nits} ${nits === 1 ? 'nitpick' : 'nitpicks'}`,
-          ].filter(Boolean).join(' · ')}
-        </p>
-      </Link>
-    </li>
-  );
-};
+      )}
+      <p className="mt-3 text-xs text-slate-500">
+        {[
+          sentence.sourceName,
+          rendering?.createdBy,
+          rendering?.version > 1 && `v${rendering.version}`,
+          rendering?.nitsCount > 0 && `${rendering.nitsCount} ${rendering.nitsCount === 1 ? 'nitpick' : 'nitpicks'}`,
+        ].filter(Boolean).join(' · ')}
+      </p>
+    </Link>
+  </li>
+);
 
 const Sentences = () => {
   const { user } = useAuth();
@@ -95,14 +80,18 @@ const Sentences = () => {
     ...(language ? [language] : []),
   ])].sort();
 
-  const rows = sentences
-    // A sentence already in the target language is not one to translate into it.
-    .filter((s) => !language || s.sourceLanguage !== language)
-    .map((sentence) => ({
-      sentence,
-      renderings: sentence.renderings.filter((r) => !language || r.targetLanguage === language),
-    }))
-    .filter(({ renderings }) => VIEWS[view].keep(renderings, user));
+  const inLanguage = (r) => !language || r.targetLanguage === language;
+
+  const rows = view === 'untranslated'
+    ? sentences
+      // A sentence already in the target language is not one to translate into it.
+      .filter((s) => s.sourceLanguage !== language && !s.renderings.some(inLanguage))
+      .map((sentence) => ({ sentence }))
+    : sentences
+      .flatMap((sentence) => sentence.renderings.map((rendering) => ({ sentence, rendering })))
+      .filter(({ rendering }) => inLanguage(rendering)
+        && (view !== 'mine' || rendering.translatorId === user.id))
+      .sort((a, b) => new Date(b.rendering.createdAt) - new Date(a.rendering.createdAt));
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -156,14 +145,12 @@ const Sentences = () => {
       )}
 
       <ul className="divide-y divide-slate-200">
-        {rows.map(({ sentence, renderings }) => (
-          <SentenceRow
-            key={sentence.id}
+        {rows.map(({ sentence, rendering }) => (
+          <Row
+            key={rendering ? `t${rendering.translationId}` : `s${sentence.id}`}
             sentence={sentence}
-            renderings={renderings}
+            rendering={rendering}
             language={language}
-            view={view}
-            user={user}
           />
         ))}
       </ul>

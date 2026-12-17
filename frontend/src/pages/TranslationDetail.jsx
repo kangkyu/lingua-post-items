@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bookmark, Edit, ChevronLeft } from 'lucide-react';
+import { Bookmark, ChevronLeft } from 'lucide-react';
 import { translationService, bookmarkService } from '@/lib/api';
-import CommentSection from '@/components/CommentSection';
-import { fontClassFor } from '@/lib/fonts';
+import RenderingThread from '@/components/RenderingThread';
+import SourceHeader from '@/components/SourceHeader';
+import TranslationForm from '@/components/TranslationForm';
 
 const TranslationDetail = () => {
   const { id } = useParams();
@@ -15,29 +15,29 @@ const TranslationDetail = () => {
   const { user, sessionToken } = useAuth();
 
   const [translation, setTranslation] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [revising, setRevising] = useState(false);
   const [error, setError] = useState(null);
   const [bookmarkId, setBookmarkId] = useState(null);
 
   // Set by the reading view so "back" returns to the book being read.
   const backTo = location.state?.from || '/';
-  const backLabel = location.state?.from ? 'Back to the book' : 'All sentences';
+  const backLabel = location.state?.from ? 'Back to the book' : 'All translations';
+
+  // The id names one version; its siblings arrive with it, so moving between
+  // versions needs no second request.
+  const versionId = Number(id);
+  const loaded = !!translation?.thread.versions.some((v) => v.id === versionId);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        setTranslation(await translationService.getTranslationById(id));
-      } catch (err) {
-        console.error('Failed to fetch translation:', err);
-        setError('This translation could not be loaded.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, [id]);
+    if (loaded) return;
+    let stale = false;
+    setError(null);
+    setRevising(false);
+    translationService.getTranslationById(id)
+      .then((data) => { if (!stale) setTranslation(data); })
+      .catch(() => { if (!stale) setError('This translation could not be loaded.'); });
+    return () => { stale = true; };
+  }, [id, loaded]);
 
   useEffect(() => {
     const checkBookmark = async () => {
@@ -73,117 +73,115 @@ const TranslationDetail = () => {
     }
   };
 
-  if (loading) {
-    return <p className="text-center text-slate-500 py-12">Loading…</p>;
-  }
-
-  if (error || !translation) {
+  if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-slate-500">{error || 'Translation not found.'}</p>
-        <Link to="/" className="text-teal-600 hover:underline text-sm mt-4 inline-block">
-          All sentences
+        <p className="text-slate-600">{error}</p>
+        <Link to="/" className="text-teal-700 hover:underline text-sm mt-4 inline-block">
+          All translations
         </Link>
       </div>
     );
   }
 
-  const locationParts = [
-    translation.chapter,
-    translation.pageNumber != null ? `p. ${translation.pageNumber}` : null,
-  ].filter(Boolean);
+  if (!loaded) return <p className="text-center text-slate-500 py-12">Loading…</p>;
+
+  const { thread, others } = translation;
+  const isMine = !!user && user.id === thread.translatorId;
+  const newest = thread.versions[thread.versions.length - 1];
+  const hasOwn = !!user && others.some(
+    (o) => o.translatorId === user.id && o.targetLanguage === thread.targetLanguage
+  );
+
+  const openVersion = (nextId) =>
+    navigate(`/translations/${nextId}`, { replace: true, state: location.state });
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <Link
-        to={backTo}
-        className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-slate-600 transition-colors"
-      >
-        <ChevronLeft className="w-4 h-4" />
-        {backLabel}
-      </Link>
-
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          {translation.sourceName || 'Untitled source'}
-        </h1>
-        {locationParts.length > 0 && (
-          <p className="text-sm text-slate-500 mt-1">{locationParts.join(' · ')}</p>
-        )}
-        {translation.context && (
-          <p className="text-sm text-slate-600 mt-2">{translation.context}</p>
+    <div className="max-w-2xl mx-auto">
+      <div className="flex items-center justify-between">
+        <Link
+          to={backTo}
+          className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          {backLabel}
+        </Link>
+        {user && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={bookmarkId ? 'Remove bookmark' : 'Bookmark this translation'}
+            className={`px-2 ${bookmarkId ? 'text-yellow-500' : 'text-slate-500'}`}
+            onClick={handleBookmarkToggle}
+          >
+            <Bookmark className="w-4 h-4" fill={bookmarkId ? 'currentColor' : 'none'} />
+          </Button>
         )}
       </div>
 
-      <Card>
-        <CardContent className="space-y-4 pt-6">
-          <Link
-            to={`/sentences/${translation.passageId}?lang=${encodeURIComponent(translation.targetLanguage)}`}
-            state={{ reveal: true }}
-            className="text-sm text-teal-700 hover:underline"
-          >
-            Compare versions and nitpick
+      <SourceHeader
+        text={translation.originalText}
+        language={translation.sourceLanguage}
+        name={translation.sourceName}
+        chapter={translation.chapter}
+        pageNumber={translation.pageNumber}
+        context={translation.context}
+      />
+
+      <RenderingThread
+        thread={thread}
+        isMine={isMine}
+        versionId={versionId}
+        onSelectVersion={openVersion}
+      />
+
+      {isMine && (revising ? (
+        <div className="pb-6">
+          <TranslationForm
+            passageId={translation.passageId}
+            language={thread.targetLanguage}
+            previousText={newest.text}
+            submitLabel="Post new version"
+            onPosted={(posted) => { setRevising(false); openVersion(posted.id); }}
+          />
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 pb-6">
+          <Button variant="outline" onClick={() => setRevising(true)}>Write a better version</Button>
+          <Link to={`/share?edit=${versionId}`} className="px-2 text-sm text-slate-500 hover:underline">
+            Fix a typo
           </Link>
+        </div>
+      ))}
 
-          <div className="p-4 bg-slate-50 rounded-lg">
-            <h2 className="font-medium text-slate-700 mb-2">
-              Original ({translation.sourceLanguage})
-            </h2>
-            <p className={`text-slate-900 leading-relaxed ${fontClassFor(translation.sourceLanguage)}`}>
-              {translation.originalText}
+      {(others.length > 0 || !isMine) && (
+        <footer className="border-t border-slate-200 py-4 text-sm text-slate-600 space-y-2">
+          {others.length > 0 && (
+            <p>
+              Also translated by{' '}
+              {others.map((other, index) => (
+                <React.Fragment key={other.id}>
+                  {index > 0 && ', '}
+                  <Link to={`/translations/${other.id}`} className="text-teal-700 hover:underline">
+                    {user?.id === other.translatorId ? 'you' : other.createdBy}
+                  </Link>
+                  {' '}({other.targetLanguage})
+                </React.Fragment>
+              ))}
             </p>
-          </div>
-
-          <div className="p-4 bg-teal-50 rounded-lg">
-            <h2 className="font-medium text-teal-700 mb-2">{translation.targetLanguage}</h2>
-            <p className={`${fontClassFor(translation.targetLanguage, 'font-reader')} text-teal-900 text-[1.1rem] leading-[1.9] break-keep`}>
-              {translation.translatedText}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-            <p className="text-xs text-slate-500">
-              by{' '}
+          )}
+          {!isMine && !hasOwn && (
+            <p>
               <Link
-                to={`/profile/${translation.translatorId}`}
-                className="text-teal-600 hover:underline"
+                to={`/sentences/${translation.passageId}?lang=${encodeURIComponent(thread.targetLanguage)}`}
+                className="text-teal-700 hover:underline"
               >
-                {translation.createdBy}
-              </Link>{' '}
-              • {translation.createdDate}
+                Translate this sentence yourself
+              </Link>
             </p>
-            <div className="flex items-center gap-1">
-              {user && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`h-7 px-2 ${
-                    bookmarkId
-                      ? 'text-yellow-500 hover:text-yellow-600'
-                      : 'text-slate-600 hover:text-yellow-600'
-                  }`}
-                  onClick={handleBookmarkToggle}
-                >
-                  <Bookmark className="w-4 h-4" fill={bookmarkId ? 'currentColor' : 'none'} />
-                </Button>
-              )}
-              {user && user.id === translation.translatorId && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-slate-600 hover:text-teal-600 h-7 px-2"
-                  onClick={() => navigate(`/share?edit=${translation.id}`)}
-                >
-                  <Edit className="w-3 h-3 mr-1" />
-                  Edit
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <CommentSection translationId={translation.id} />
+          )}
+        </footer>
+      )}
     </div>
   );
 };
