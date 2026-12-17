@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { sentenceService } from '@/lib/api';
-import { Input } from '@/components/ui/input';
+import { LANGUAGES } from '@/lib/languages';
+import LanguageRadios from '@/components/LanguageRadios';
 import SourceHeader from '@/components/SourceHeader';
 import TranslationForm from '@/components/TranslationForm';
 
@@ -25,9 +26,8 @@ const Translate = () => {
   if (error) return <p className="text-center text-slate-600 py-12">{error}</p>;
   if (!sentence) return <p className="text-center text-slate-500 py-12">Loading…</p>;
 
-  const code = language.trim();
   const mine = user && sentence.threads.find(
-    (t) => t.translatorId === user.id && t.targetLanguage === code
+    (t) => t.translatorId === user.id && t.targetLanguage === language
   );
 
   return (
@@ -49,18 +49,16 @@ const Translate = () => {
         </p>
       ) : (
         <div className="py-6 space-y-3">
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            Translate into
-            <Input
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              placeholder="e.g. ko"
-              className="h-9 w-24"
-            />
-          </label>
+          <LanguageRadios
+            legend="Translate into"
+            name="language"
+            languages={LANGUAGES.filter((code) => code !== sentence.sourceLanguage)}
+            value={language}
+            onChange={setLanguage}
+          />
           {mine ? (
             <p className="text-slate-600">
-              You have already translated this into {code}.{' '}
+              You have already translated this into {language}.{' '}
               <Link
                 to={`/translations/${mine.versions[mine.versions.length - 1].id}`}
                 className="text-teal-700 font-medium hover:underline"
@@ -71,7 +69,7 @@ const Translate = () => {
           ) : (
             <TranslationForm
               passageId={sentence.id}
-              language={code}
+              language={language}
               submitLabel="Post translation"
               onPosted={(translation) => navigate(`/translations/${translation.id}`, { replace: true })}
             />

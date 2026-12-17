@@ -3,11 +3,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { workService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
+import { LANGUAGES } from '@/lib/languages';
 import { ChevronLeft, PlusCircle } from 'lucide-react';
-
-// The languages offered as pills. Any other code still works via ?lang= --
-// add one here to give it a pill.
-const TARGET_LANGUAGES = ['ko', 'en', 'es', 'fr'];
 
 /**
  * The target language lives in the URL (?lang=ko) so a reading link carries
@@ -20,9 +17,9 @@ const useTargetLanguage = () => {
 
   // A language reached by ?lang= gets a pill too, so it can be switched away
   // from and back.
-  const languages = language && !TARGET_LANGUAGES.includes(language)
-    ? [...TARGET_LANGUAGES, language]
-    : TARGET_LANGUAGES;
+  const languages = language && !LANGUAGES.includes(language)
+    ? [...LANGUAGES, language]
+    : LANGUAGES;
 
   const setLanguage = (code) => {
     const next = new URLSearchParams(searchParams);

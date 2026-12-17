@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import LanguageRadios from '@/components/LanguageRadios';
+import { LANGUAGES, SOURCE_LANGUAGES } from '@/lib/languages';
 import { Languages, Send, Sparkles } from 'lucide-react';
 
 const Share = () => {
@@ -156,7 +158,7 @@ const Share = () => {
       } else {
         // Your own translation is optional: a sentence can be posted for
         // others to take the first try at.
-        const language = formData.targetLanguage.trim();
+        const language = formData.targetLanguage;
         const page = formData.translatedText.trim()
           ? `/translations/${(await translationService.createTranslation(translationData, sessionToken)).id}`
           : `/sentences/${(await sentenceService.createSentence(translationData, sessionToken)).id}${language ? `?lang=${encodeURIComponent(language)}` : ''}`;
@@ -212,30 +214,27 @@ const Share = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Source Language
-                </label>
-                <Input
-                  value={formData.sourceLanguage}
-                  onChange={(e) => setFormData({ ...formData, sourceLanguage: e.target.value })}
-                  placeholder="e.g., en"
-                  required
-                  readOnly={isPrefilled}
-                  className={isPrefilled ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Target Language
-                </label>
-                <Input
-                  value={formData.targetLanguage}
-                  onChange={(e) => setFormData({ ...formData, targetLanguage: e.target.value })}
-                  placeholder="e.g., es"
-                  required={isEditMode || !!formData.translatedText.trim()}
-                />
-              </div>
+              <LanguageRadios
+                legend="Source language"
+                name="sourceLanguage"
+                languages={SOURCE_LANGUAGES}
+                value={formData.sourceLanguage}
+                onChange={(code) => setFormData({
+                  ...formData,
+                  sourceLanguage: code,
+                  targetLanguage: formData.targetLanguage === code ? '' : formData.targetLanguage
+                })}
+                required
+                disabled={isPrefilled}
+              />
+              <LanguageRadios
+                legend="Target language"
+                name="targetLanguage"
+                languages={LANGUAGES.filter((code) => code !== formData.sourceLanguage)}
+                value={formData.targetLanguage}
+                onChange={(code) => setFormData({ ...formData, targetLanguage: code })}
+                required={isEditMode || !!formData.translatedText.trim()}
+              />
             </div>
 
             <div>
