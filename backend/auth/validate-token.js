@@ -1,6 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
-import prisma from '../lib/prisma.js';
+import { findOrCreateUser } from '../lib/accounts.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
@@ -41,12 +41,7 @@ export default async function handler(req, res) {
       throw new Error('Invalid ID token');
     }
 
-    // Find or create user (atomic upsert)
-    const dbUser = await prisma.user.upsert({
-      where: { email: payload.email },
-      update: { name: payload.name, avatar: payload.picture },
-      create: { email: payload.email, name: payload.name, avatar: payload.picture }
-    });
+    const dbUser = await findOrCreateUser(payload);
 
     // Generate JWT
     const token = jwt.sign(
@@ -58,8 +53,7 @@ export default async function handler(req, res) {
     const user = {
       id: dbUser.id,
       email: dbUser.email,
-      name: dbUser.name,
-      avatar: dbUser.avatar
+      nickname: dbUser.nickname
     };
 
     res.writeHead(200, { 'Content-Type': 'application/json' });

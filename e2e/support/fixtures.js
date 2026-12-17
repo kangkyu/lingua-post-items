@@ -21,8 +21,15 @@ const createFactory = (pool) => {
   const yesterday = now.getTime() - 24 * 60 * 60 * 1000;
 
   return {
-    user: (name) => insert(pool, 'users', {
-      name, email: `${name.toLowerCase()}@example.test`, updated_at: now,
+    // `name` and `avatar` stand in for what Google gives us, and should never
+    // turn up on a page.
+    user: (nickname, overrides = {}) => insert(pool, 'users', {
+      nickname,
+      name: `${nickname} Realname`,
+      email: `${nickname.toLowerCase()}@example.test`,
+      avatar: `https://photos.example.test/${nickname.toLowerCase()}.jpg`,
+      updated_at: now,
+      ...overrides,
     }),
 
     async sentence(text, { title = 'Walden', language = 'en' } = {}) {
@@ -56,7 +63,7 @@ const createFactory = (pool) => {
 
 /** What the backend hands the browser after a successful Google sign-in. */
 export const sessionFor = (user) => ({
-  user: { id: user.id, email: user.email, name: user.name },
+  user: { id: user.id, email: user.email, nickname: user.nickname },
   sessionToken: jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '1h' }),
 });
 

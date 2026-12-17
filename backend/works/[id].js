@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect } from '../lib/public-user.js';
 import { serializePassage } from '../lib/serialize.js';
 import { latestVersions } from '../lib/versions.js';
 
@@ -28,7 +29,7 @@ export default async function handler(req, res) {
               where: targetLanguage ? { targetLanguage } : undefined,
               orderBy: { createdAt: 'asc' },
               include: {
-                translator: { select: { id: true, name: true, email: true } },
+                translator: { select: publicUserSelect },
                 _count: { select: { comments: true } },
               },
             },

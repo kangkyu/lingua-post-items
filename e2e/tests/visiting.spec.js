@@ -42,7 +42,7 @@ test('coming back from Google signs you in', async ({ page, create }) => {
   await page.goto('/auth/callback#id_token=from-google');
 
   await expect(page).toHaveURL('/translations');
-  await expect(page.getByRole('button', { name: ada.email })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ada' })).toBeVisible();
   expect(received).toEqual({ idToken: 'from-google' });
 });
 

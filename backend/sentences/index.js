@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect, publicName } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { findOrCreatePassage } from '../lib/passages.js';
 import { toThreads, countNits } from '../lib/versions.js';
@@ -24,7 +25,7 @@ async function list(res) {
         work: true,
         translations: {
           include: {
-            translator: { select: { id: true, name: true } },
+            translator: { select: publicUserSelect },
             comments: { select: { userId: true } },
           },
         },
@@ -45,7 +46,7 @@ async function list(res) {
         return {
           translationId: current.id,
           translatorId: current.translatorId,
-          createdBy: current.translator.name || 'Anonymous',
+          createdBy: publicName(current.translator),
           targetLanguage: current.targetLanguage,
           text: current.text,
           createdAt: current.createdAt,

@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect } from '../lib/public-user.js';
 import { toThreads, serializeThread } from '../lib/versions.js';
 
 /**
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
         work: true,
         translations: {
           include: {
-            translator: { select: { id: true, name: true } },
+            translator: { select: publicUserSelect },
             comments: { select: { userId: true } },
           },
         },

@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { critiqueCandidates, serializeThread } from '../lib/versions.js';
 
@@ -53,7 +54,7 @@ export default async function handler(req, res) {
             where: { translatorId: pick.translatorId, targetLanguage: pick.targetLanguage },
             orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
             include: {
-              translator: { select: { id: true, name: true } },
+              translator: { select: publicUserSelect },
               comments: { select: { userId: true } },
             },
           },

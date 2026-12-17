@@ -1,4 +1,5 @@
 import prisma from '../../lib/prisma.js';
+import { publicUserSelect, serializePublicUser } from '../../lib/public-user.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -8,15 +9,15 @@ export default async function handler(req, res) {
       const comments = await prisma.comment.findMany({
         where: { translationId },
         include: {
-          user: {
-            select: { id: true, name: true, avatar: true }
-          }
+          user: { select: publicUserSelect }
         },
         orderBy: { createdAt: 'asc' }
       });
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(comments));
+      res.end(JSON.stringify(comments.map((comment) => (
+        { ...comment, user: serializePublicUser(comment.user) }
+      ))));
     } catch (error) {
       console.error('Error fetching comments:', error);
       res.writeHead(500, { 'Content-Type': 'application/json' });

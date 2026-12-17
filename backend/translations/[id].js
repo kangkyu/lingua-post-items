@@ -1,4 +1,5 @@
 import prisma from '../lib/prisma.js';
+import { publicUserSelect, publicName } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
 import { toThreads, serializeThread } from '../lib/versions.js';
@@ -24,7 +25,7 @@ export default async function handler(req, res) {
       const threads = toThreads(await prisma.translation.findMany({
         where: { passageId: translation.passageId },
         include: {
-          translator: { select: { id: true, name: true } },
+          translator: { select: publicUserSelect },
           comments: { select: { userId: true } },
         },
       }));
@@ -37,7 +38,7 @@ export default async function handler(req, res) {
         others: threads.filter((versions) => versions !== thread).map((versions) => ({
           id: versions[versions.length - 1].id,
           translatorId: versions[0].translatorId,
-          createdBy: versions[0].translator.name || 'Anonymous',
+          createdBy: publicName(versions[0].translator),
           targetLanguage: versions[0].targetLanguage,
         })),
       }));
