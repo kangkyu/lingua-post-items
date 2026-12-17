@@ -1,43 +1,8 @@
 import prisma from '../lib/prisma.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
-
-/**
- * Find the passage this translation belongs to, creating the work and the
- * passage if this is the first time anyone has entered that source text.
- */
-async function findOrCreatePassage({ originalText, sourceLanguage, sourceName, context, chapter, pageNumber }) {
-  const title = (sourceName || '').trim() || 'Untitled';
-  const language = sourceLanguage || 'en';
-
-  const work = await prisma.work.upsert({
-    where: { title_language: { title, language } },
-    update: {},
-    create: { title, language },
-  });
-
-  const existing = await prisma.passage.findFirst({
-    where: { workId: work.id, text: originalText },
-  });
-  if (existing) return existing;
-
-  const last = await prisma.passage.findFirst({
-    where: { workId: work.id },
-    orderBy: { position: 'desc' },
-    select: { position: true },
-  });
-
-  return prisma.passage.create({
-    data: {
-      workId: work.id,
-      text: originalText,
-      position: (last?.position ?? 0) + 1,
-      context: context || null,
-      chapter: chapter || null,
-      pageNumber: pageNumber ? parseInt(pageNumber) : null,
-    },
-  });
-}
+import { findOrCreatePassage } from '../lib/passages.js';
+import { latestVersions } from '../lib/versions.js';
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
@@ -48,7 +13,9 @@ export default async function handler(req, res) {
       });
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(translations.map(serializeTranslation)));
+      // Superseded versions stay on the sentence's own page.
+      const current = latestVersions(translations).sort((a, b) => b.createdAt - a.createdAt);
+      res.end(JSON.stringify(current.map(serializeTranslation)));
     } catch (error) {
       console.error('Error fetching translations:', error);
       res.writeHead(500, { 'Content-Type': 'application/json' });

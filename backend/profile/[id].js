@@ -1,5 +1,5 @@
 import prisma from '../lib/prisma.js';
-import { translationInclude, serializeTranslation } from '../lib/serialize.js';
+import { listUserTranslations } from '../lib/user-translations.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -19,14 +19,7 @@ export default async function handler(req, res) {
   try {
     // Get user with stats (public profile - no email)
     const userData = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        _count: {
-          select: {
-            translations: true
-          }
-        }
-      }
+      where: { id: userId }
     });
 
     if (!userData) {
@@ -35,12 +28,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const recentTranslations = await prisma.translation.findMany({
-      include: translationInclude,
-      where: { translatorId: userId },
-      orderBy: { createdAt: 'desc' },
-      take: 5
-    });
+    const translations = await listUserTranslations(userId);
 
     const response = {
       user: {
@@ -50,9 +38,9 @@ export default async function handler(req, res) {
         createdAt: userData.createdAt
       },
       stats: {
-        translationsCount: userData._count.translations
+        translationsCount: translations.length
       },
-      recentTranslations: recentTranslations.map(serializeTranslation)
+      translations
     };
 
     res.writeHead(200, { 'Content-Type': 'application/json' });

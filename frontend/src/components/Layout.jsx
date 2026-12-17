@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
-  Home,
-  PlusCircle,
+  Quote,
   Bookmark,
   BookOpen,
   User,
@@ -21,10 +20,8 @@ const Layout = ({ children }) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const navigationItems = [
-    { title: 'Feed', url: '/feed', icon: Home },
-    { title: 'Share Translation', url: '/share', icon: PlusCircle },
-    { title: 'My Bookmarks', url: '/bookmarks', icon: Bookmark },
-    { title: 'Read in Target language', url: '/read', icon: BookOpen },
+    { title: 'Sentences', url: '/', icon: Quote },
+    { title: 'Read', url: '/read', icon: BookOpen },
   ];
 
   return (
@@ -45,7 +42,7 @@ const Layout = ({ children }) => {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-8">
+            <nav className="hidden lg:flex space-x-1">
               {navigationItems.map((item) => (
                 <Link
                   key={item.title}
@@ -91,6 +88,14 @@ const Layout = ({ children }) => {
                           <User className="w-4 h-4" />
                           <span>Dashboard</span>
                         </Link>
+                        <Link
+                          to="/bookmarks"
+                          className="flex items-center space-x-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                          onClick={() => setIsUserMenuOpen(false)}
+                        >
+                          <Bookmark className="w-4 h-4" />
+                          <span>Bookmarks</span>
+                        </Link>
                         <button
                           onClick={() => {
                             setIsUserMenuOpen(false);
@@ -116,7 +121,7 @@ const Layout = ({ children }) => {
               )}
 
               {/* Mobile menu button */}
-              <div className="md:hidden">
+              <div className="lg:hidden">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -135,7 +140,7 @@ const Layout = ({ children }) => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-slate-200">
+          <div className="lg:hidden bg-white border-t border-slate-200">
             <div className="px-4 py-2 space-y-1">
               {navigationItems.map((item) => (
                 <Link

@@ -1,6 +1,7 @@
 import prisma from '../lib/prisma.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
+import { toThreads, serializeThread } from '../lib/versions.js';
 
 export default async function handler(req, res) {
   const { id } = req.query;
@@ -18,8 +19,28 @@ export default async function handler(req, res) {
         return;
       }
 
+      // This id is one version of one person's rendering. Send the whole
+      // thread with it, and point at everyone else's without their text.
+      const threads = toThreads(await prisma.translation.findMany({
+        where: { passageId: translation.passageId },
+        include: {
+          translator: { select: { id: true, name: true } },
+          comments: { select: { userId: true } },
+        },
+      }));
+      const thread = threads.find((versions) => versions.some((v) => v.id === translation.id));
+
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(serializeTranslation(translation)));
+      res.end(JSON.stringify({
+        ...serializeTranslation(translation),
+        thread: serializeThread(thread),
+        others: threads.filter((versions) => versions !== thread).map((versions) => ({
+          id: versions[versions.length - 1].id,
+          translatorId: versions[0].translatorId,
+          createdBy: versions[0].translator.name || 'Anonymous',
+          targetLanguage: versions[0].targetLanguage,
+        })),
+      }));
     } catch (error) {
       console.error('Error fetching translation:', error);
       res.writeHead(500, { 'Content-Type': 'application/json' });

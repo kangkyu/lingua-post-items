@@ -1,6 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { authenticateUser } from '../auth/middleware.js';
-import { translationInclude, serializeTranslation } from '../lib/serialize.js';
+import { listUserTranslations } from '../lib/user-translations.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -26,19 +26,13 @@ export default async function handler(req, res) {
       include: {
         _count: {
           select: {
-            translations: true,
             bookmarks: true
           }
         }
       }
     });
 
-    const recentTranslations = await prisma.translation.findMany({
-      include: translationInclude,
-      where: { translatorId: user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 5
-    });
+    const translations = await listUserTranslations(user.id);
 
     const response = {
       user: {
@@ -49,10 +43,10 @@ export default async function handler(req, res) {
         createdAt: userData.createdAt
       },
       stats: {
-        translationsCount: userData._count.translations,
+        translationsCount: translations.length,
         bookmarksCount: userData._count.bookmarks
       },
-      recentTranslations: recentTranslations.map(serializeTranslation)
+      translations
     };
 
     res.writeHead(200, { 'Content-Type': 'application/json' });

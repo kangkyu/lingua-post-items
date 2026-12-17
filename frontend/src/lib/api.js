@@ -61,6 +61,39 @@ export const translationService = {
   }
 };
 
+export const sentenceService = {
+  async getSentences() {
+    return await apiCall('/sentences');
+  },
+
+  async getSentence(id) {
+    return await apiCall(`/sentences/${id}`);
+  },
+
+  async createSentence(data, sessionToken) {
+    return await apiCall('/sentences', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`
+      },
+      body: JSON.stringify(data)
+    });
+  }
+};
+
+export const nitpickService = {
+  async getRandom({ language, skip }, sessionToken) {
+    const params = new URLSearchParams();
+    if (language) params.set('targetLanguage', language);
+    if (skip.length > 0) params.set('skip', skip.join(','));
+    return await apiCall(`/nitpicks/random?${params}`, {
+      headers: {
+        'Authorization': `Bearer ${sessionToken}`
+      }
+    });
+  }
+};
+
 export const workService = {
   async getWorks(targetLanguage) {
     const query = targetLanguage ? `?targetLanguage=${encodeURIComponent(targetLanguage)}` : '';
