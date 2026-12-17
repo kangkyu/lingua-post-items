@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Lingua Post is a translation management platform where users can create, organize, and share translations in themed books. Built with React frontend and Node.js backend, using Google OAuth for authentication and Google Translate API for translations.
+Translaticism (formerly Lingua Post; the repo and Firebase project keep the old names) is a site where people translate sentences they love and nitpick each other's translations. Built with React frontend and Node.js backend, using Google OAuth for authentication and Google Translate API for translations.
 
 ## Development Commands
 
@@ -72,7 +72,8 @@ const user = authResult.user;
 Modelled on early Exercism, with favourite sentences instead of code: add a sentence (`/share`, own translation optional) → translate it → others nitpick the wording → post a better version.
 
 - `/translations/:id` is **one person's translation**, with its versions and nitpicks -- a page per translation, not per original. The id names a version; other people's translations are only linked to
-- `/` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
+- `/` is the landing page for visitors; signed-in users are sent to `/translations`
+- `/translations` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
 - `/nitpick` serves someone else's translation at random to critique (`GET /nitpicks/random`), preferring those nobody has nitpicked
 
 ### Frontend Structure

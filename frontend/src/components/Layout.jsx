@@ -20,7 +20,7 @@ const Layout = ({ children }) => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const navigationItems = [
-    { title: 'Sentences', url: '/', icon: Quote },
+    { title: 'Sentences', url: '/translations', icon: Quote },
     { title: 'Read', url: '/read', icon: BookOpen },
   ];
 
@@ -33,12 +33,9 @@ const Layout = ({ children }) => {
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center">
-                <span className="text-2xl" role="img" aria-label="Lingua">📚</span>
+                <span className="text-2xl" role="img" aria-label="Translaticism">📚</span>
               </div>
-              <div className="hidden sm:block">
-                <h1 className="text-2xl font-bold text-slate-800">Lingua Post</h1>
-                <p className="text-xs text-slate-500 -mt-1">All sentences in the whole world</p>
-              </div>
+              <span className="text-lg sm:text-2xl font-bold text-slate-800">Translaticism</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -60,14 +57,14 @@ const Layout = ({ children }) => {
             </nav>
 
             {/* User Menu */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-1 sm:space-x-4">
               {user ? (
                 <div className="relative">
                   <button
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                     className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors"
                   >
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-medium text-slate-700 truncate max-w-20 sm:max-w-none">
                       {user.email}
                     </span>
                     <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${isUserMenuOpen ? 'rotate-180' : ''}`} />
@@ -116,7 +113,7 @@ const Layout = ({ children }) => {
                   disabled={loading}
                   className="bg-teal-500 hover:bg-teal-600 text-white"
                 >
-                  {loading ? 'Loading...' : 'Sign In with Google'}
+                  {loading ? 'Loading...' : <>Sign in<span className="hidden sm:inline">&nbsp;with Google</span></>}
                 </Button>
               )}
 
