@@ -23,7 +23,7 @@ A modern translation management platform built with React and Google Auth, desig
 - **Multi-language Support**: Support for 12+ languages including English, Spanish, French, German, Italian, Portuguese, Russian, Japanese, Korean, Chinese, Arabic, and Hindi
 - **Book Collections**: Organize translations into books with metadata, covers, and descriptions
 - **Social Features**: Like, comment, and bookmark translations
-- **Discovery Feed**: Browse and search public translations with filtering options
+- **Search**: Find translations by their words, source or translator on the translations list
 - **User Profiles**: Track translation activity and statistics
 
 ### Authentication
@@ -127,7 +127,6 @@ frontend/src/
 ├── contexts/
 │   └── AuthContext.jsx  # Authentication state management
 ├── pages/            # Route components
-│   ├── Feed.jsx      # Translation discovery feed
 │   ├── Books.jsx     # Book gallery
 │   ├── BookDetail.jsx    # Individual book view
 │   ├── Share.jsx     # Translation creation

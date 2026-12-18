@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { sentenceService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
-import { Shuffle } from 'lucide-react';
+import { Search, Shuffle } from 'lucide-react';
 import LanguageSelect from '@/components/LanguageSelect';
 
 const VIEWS = {
@@ -18,6 +18,14 @@ const pillClass = (active) =>
       ? 'bg-teal-50 text-teal-700 font-medium'
       : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
   }`;
+
+/** Whether any of the row's text contains every word of `query`, ignoring case. */
+const matches = ({ sentence, rendering }, query) => {
+  const haystack = [
+    sentence.text, sentence.sourceName, sentence.context, rendering?.text, rendering?.createdBy,
+  ].filter(Boolean).join('\n').toLocaleLowerCase();
+  return query.toLocaleLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
+};
 
 // One person's translation, or a sentence still waiting for its first.
 const Row = ({ sentence, rendering, language }) => (
@@ -63,6 +71,7 @@ const Sentences = () => {
   }, []);
 
   const language = searchParams.get('lang') || '';
+  const query = searchParams.get('q') || '';
   const requestedView = searchParams.get('view');
   const view = Object.hasOwn(VIEWS, requestedView || '') && (requestedView !== 'mine' || user)
     ? requestedView
@@ -94,6 +103,7 @@ const Sentences = () => {
       .filter(({ rendering }) => inLanguage(rendering)
         && (view !== 'mine' || rendering.translatorId === user.id))
       .sort((a, b) => new Date(b.rendering.createdAt) - new Date(a.rendering.createdAt));
+  const shown = query.trim() ? rows.filter((row) => matches(row, query)) : rows;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -135,19 +145,34 @@ const Sentences = () => {
             </button>
           ))}
         </div>
-        {languages.length > 1 && (
-          <LanguageSelect languages={languages} value={language} onChange={(code) => setParam('lang', code)} />
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="relative">
+            <span className="sr-only">Search</span>
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setParam('q', e.target.value)}
+              placeholder="Search"
+              className="h-9 w-44 sm:w-56 rounded-md border border-slate-300 bg-white pl-8 pr-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            />
+          </label>
+          {languages.length > 1 && (
+            <LanguageSelect languages={languages} value={language} onChange={(code) => setParam('lang', code)} />
+          )}
+        </div>
       </div>
 
       {loading && <p className="text-center text-slate-500 py-12">Loading…</p>}
       {error && <p className="text-center text-red-600 py-12">{error}</p>}
-      {!loading && !error && rows.length === 0 && (
-        <p className="text-center text-slate-500 py-12">{VIEWS[view].empty}</p>
+      {!loading && !error && shown.length === 0 && (
+        <p className="text-center text-slate-500 py-12">
+          {rows.length > 0 ? `Nothing here matches “${query.trim()}”.` : VIEWS[view].empty}
+        </p>
       )}
 
       <ul className="divide-y divide-slate-200">
-        {rows.map(({ sentence, rendering }) => (
+        {shown.map(({ sentence, rendering }) => (
           <Row
             key={rendering ? `t${rendering.translationId}` : `s${sentence.id}`}
             sentence={sentence}
