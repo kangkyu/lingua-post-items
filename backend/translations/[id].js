@@ -4,6 +4,7 @@ import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
 import { toThreads, serializeThread } from '../lib/versions.js';
 import { isAdmin } from '../lib/admins.js';
+import { LIMITS, tooLong } from '../lib/limits.js';
 import { reply } from '../lib/respond.js';
 
 export default async function handler(req, res) {
@@ -86,6 +87,12 @@ export default async function handler(req, res) {
         }));
         return;
       }
+
+      const lengthError = tooLong([
+        ['The translation', translatedText, LIMITS.text],
+        ['The language', targetLanguage, LIMITS.language],
+      ]);
+      if (lengthError) return reply(res, 400, { error: lengthError });
 
       // The source text belongs to the passage and is shared with everyone
       // else translating it, so editing a translation cannot change it.

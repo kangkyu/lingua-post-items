@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { translationService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
+import { LIMITS } from '@/lib/limits';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -23,8 +24,8 @@ const TranslationForm = ({ passageId, language, previousText = '', submitLabel, 
         { passageId, translatedText: text.trim(), targetLanguage: language },
         sessionToken
       ));
-    } catch {
-      setError('Your translation was not posted. Please try again.');
+    } catch (err) {
+      setError(err.reason || 'Your translation was not posted. Please try again.');
       setPosting(false);
     }
   };
@@ -37,6 +38,7 @@ const TranslationForm = ({ passageId, language, previousText = '', submitLabel, 
         onChange={(e) => setText(e.target.value)}
         aria-label="Your translation"
         placeholder="Your translation"
+        maxLength={LIMITS.text}
         className={`text-lg leading-relaxed ${fontClassFor(language, 'font-reader')}`}
       />
       {error && <p className="text-sm text-red-600">{error}</p>}

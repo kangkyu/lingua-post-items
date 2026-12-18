@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { publicUserSelect, serializePublicUser } from '../lib/public-user.js';
+import { LIMITS, tooLong } from '../lib/limits.js';
 import { authenticateUser } from '../auth/middleware.js';
 
 export default async function handler(req, res) {
@@ -17,6 +18,11 @@ export default async function handler(req, res) {
       if (!translationId || !text || !text.trim()) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'translationId and non-empty text are required' }));
+      }
+      const lengthError = tooLong([['A nitpick', text, LIMITS.comment]]);
+      if (lengthError) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: lengthError }));
       }
 
       const translation = await prisma.translation.findUnique({
