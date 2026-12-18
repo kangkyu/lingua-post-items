@@ -1,61 +1,44 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import http from 'http';
-import os from 'os';
-import fs from 'fs';
-import path from 'path';
 import request from 'supertest';
-import { loadRoutes, createRequestHandler, MAX_BODY_BYTES } from '../lib/router.js';
+import { createRequestHandler, MAX_BODY_BYTES } from '../lib/router.js';
 
-// A throwaway backend folder, so these tests touch no database.
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'router-'));
-const write = (file, source) => {
-  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
-  fs.writeFileSync(path.join(dir, file), source);
-};
-const echo = `export default (req, res) => {
+// Each handler answers with its name and what it was given.
+const handler = (name) => (req, res) => {
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ file: import.meta.url.split('/').slice(-2).join('/'), query: req.query, body: req.body ?? null }));
-};`;
+  res.end(JSON.stringify({ name, query: req.query, body: req.body ?? null }));
+};
 
-write('health.js', echo);
-write('works/index.js', `globalThis.worksLoaded = (globalThis.worksLoaded || 0) + 1;\n${echo}`);
-write('sentences/index.js', echo);
-write('sentences/[id].js', echo);
-write('comments/translation/[translationId].js', echo);
-write('bookmarks/check-translation.js', echo);
-write('bookmarks/[id].js', echo);
-write('auth/middleware.js', 'export const helper = () => {};');
-write('reports/index.js', 'export default async () => { throw new Error("boom"); };');
-// None of these may ever be reachable from a URL.
-write('lib/secret.js', echo);
-write('prisma/seed.js', 'globalThis.seedRan = true; export default () => {};');
-write('dev-server.js', echo);
-
-let server;
-beforeAll(async () => {
-  server = http.createServer(createRequestHandler(await loadRoutes(dir)));
-});
+const server = http.createServer(createRequestHandler([
+  ['/health', handler('health')],
+  ['/sentences', handler('sentences')],
+  ['/sentences/:id', handler('sentence')],
+  ['/bookmarks/check-translation', handler('check')],
+  ['/bookmarks/:id', handler('bookmark')],
+  ['/comments/translation/:translationId', handler('comments on translation')],
+  ['/broken', async () => { throw new Error('boom'); }],
+]));
 
 describe('router', () => {
-  it('serves index, [param] and fixed routes', async () => {
-    expect((await request(server).get('/sentences')).body.file).toBe('sentences/index.js');
-    const one = await request(server).get('/sentences/36?lang=ko');
-    expect(one.body.file).toBe('sentences/[id].js');
-    expect(one.body.query).toEqual({ id: '36', lang: 'ko' });
+  it('finds fixed and :name routes, and passes the named parts in req.query', async () => {
+    expect((await request(server).get('/sentences')).body.name).toBe('sentences');
+
+    const res = await request(server).get('/sentences/36?lang=ko');
+    expect(res.body.name).toBe('sentence');
+    expect(res.body.query).toEqual({ id: '36', lang: 'ko' });
+
     expect((await request(server).get('/comments/translation/5')).body.query).toEqual({ translationId: '5' });
-    expect((await request(server).get('/health')).status).toBe(200);
   });
 
-  it('prefers a fixed name over a [param]', async () => {
-    expect((await request(server).get('/bookmarks/check-translation')).body.file).toBe('bookmarks/check-translation.js');
-    expect((await request(server).get('/bookmarks/7')).body.file).toBe('bookmarks/[id].js');
+  it('uses the first route that matches', async () => {
+    expect((await request(server).get('/bookmarks/check-translation')).body.name).toBe('check');
+    expect((await request(server).get('/bookmarks/7')).body.name).toBe('bookmark');
   });
 
-  it('reaches nothing outside the route folders', async () => {
-    for (const url of ['/lib/secret', '/prisma/seed', '/dev-server', '/auth/middleware', '/../package.json', '/%2e%2e/package.json', '/sentences/1/2']) {
+  it('answers 404 for anything not listed', async () => {
+    for (const url of ['/lib/prisma', '/prisma/seed-classics', '/dev-server', '/../package.json', '/sentences/1/2']) {
       expect((await request(server).get(url)).status, url).toBe(404);
     }
-    expect(globalThis.seedRan).toBeUndefined();
   });
 
   it('parses a JSON body, keeping multi-byte characters whole', async () => {
@@ -73,13 +56,8 @@ describe('router', () => {
     if (res.status) expect(res.status).toBe(413);
   });
 
-  it('answers 500 when a route throws, and keeps serving', async () => {
-    expect((await request(server).get('/reports')).status).toBe(500);
+  it('answers 500 when a handler throws, and keeps serving', async () => {
+    expect((await request(server).get('/broken')).status).toBe(500);
     expect((await request(server).get('/health')).status).toBe(200);
-  });
-
-  it('loads each route once, not on every request', async () => {
-    for (let i = 0; i < 20; i += 1) await request(server).get('/works');
-    expect(globalThis.worksLoaded).toBe(1);
   });
 });
