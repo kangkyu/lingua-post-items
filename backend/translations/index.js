@@ -2,6 +2,7 @@ import prisma from '../lib/prisma.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
 import { findOrCreatePassage } from '../lib/passages.js';
+import { LIMITS, tooLong } from '../lib/limits.js';
 import { latestVersions } from '../lib/versions.js';
 
 export default async function handler(req, res) {
@@ -50,6 +51,21 @@ export default async function handler(req, res) {
         res.end(JSON.stringify({
           error: 'Missing required fields: translatedText, targetLanguage, and either passageId or originalText are required'
         }));
+        return;
+      }
+
+      const lengthError = tooLong([
+        ['The translation', translatedText, LIMITS.text],
+        ['The sentence', originalText, LIMITS.text],
+        ['The source', sourceName, LIMITS.sourceName],
+        ['The context', context, LIMITS.context],
+        ['The chapter', chapter, LIMITS.chapter],
+        ['The language', targetLanguage, LIMITS.language],
+        ['The language', sourceLanguage, LIMITS.language],
+      ]);
+      if (lengthError) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: lengthError }));
         return;
       }
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import LanguageRadios from '@/components/LanguageRadios';
+import { LIMITS } from '@/lib/limits';
 import { LANGUAGES, SOURCE_LANGUAGES } from '@/lib/languages';
 import { Languages, Send } from 'lucide-react';
 
@@ -135,7 +136,7 @@ const Share = () => {
       navigate(`/translations/${editId}`);
     } catch (error) {
       console.error(`Failed to ${isEditMode ? 'update' : 'create'} translation:`, error);
-      alert(`Failed to ${isEditMode ? 'update' : 'create'} translation. Please try again.`);
+      alert(error.reason || `Failed to ${isEditMode ? 'update' : 'create'} translation. Please try again.`);
     } finally {
       setIsSubmitting(false);
     }
@@ -174,6 +175,7 @@ const Share = () => {
                 value={formData.sourceName}
                 onChange={(e) => setFormData({ ...formData, sourceName: e.target.value })}
                 placeholder="e.g., Pride and Prejudice"
+                maxLength={LIMITS.sourceName}
                 readOnly={isPrefilled}
                 className={isPrefilled ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''}
               />
@@ -212,6 +214,7 @@ const Share = () => {
                 value={formData.originalText}
                 onChange={(e) => setFormData({ ...formData, originalText: e.target.value })}
                 placeholder="Enter the original text..."
+                maxLength={LIMITS.text}
                 required
                 readOnly={isPrefilled}
                 className={isPrefilled ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''}
@@ -228,6 +231,7 @@ const Share = () => {
                 value={formData.translatedText}
                 onChange={(e) => setFormData({ ...formData, translatedText: e.target.value })}
                 placeholder="Enter your translation..."
+                maxLength={LIMITS.text}
                 required={isEditMode}
               />
             </div>
@@ -240,6 +244,7 @@ const Share = () => {
                 value={formData.context}
                 onChange={(e) => setFormData({ ...formData, context: e.target.value })}
                 placeholder="e.g., Chapter 3, Page 45"
+                maxLength={LIMITS.context}
                 readOnly={isPrefilled}
                 className={isPrefilled ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''}
               />

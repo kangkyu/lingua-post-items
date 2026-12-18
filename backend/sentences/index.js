@@ -2,6 +2,7 @@ import prisma from '../lib/prisma.js';
 import { publicUserSelect, publicName } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { findOrCreatePassage } from '../lib/passages.js';
+import { LIMITS, tooLong } from '../lib/limits.js';
 import { toThreads, countNits } from '../lib/versions.js';
 
 /**
@@ -76,6 +77,16 @@ async function create(req, res) {
   if (!originalText?.trim() || !sourceLanguage?.trim()) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ error: 'originalText and sourceLanguage are required' }));
+  }
+  const lengthError = tooLong([
+    ['The sentence', originalText, LIMITS.text],
+    ['The source', sourceName, LIMITS.sourceName],
+    ['The context', context, LIMITS.context],
+    ['The language', sourceLanguage, LIMITS.language],
+  ]);
+  if (lengthError) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: lengthError }));
   }
 
   try {

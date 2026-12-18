@@ -154,7 +154,6 @@ backend/
 │   └── book/[bookId].js  # Get translations by book
 ├── translate.js     # Google Translate API endpoint
 ├── health.js        # Health check endpoint
-├── debug.js         # Debug endpoint
 ├── lib/
 │   ├── prisma.js    # Prisma client setup
 │   └── index.js     # Library exports
@@ -170,7 +169,6 @@ backend/
 - **Frontend**: http://localhost:5173
 - **Backend API**: http://localhost:3001/*
 - **Health Check**: http://localhost:3001/health
-- **Debug**: http://localhost:3001/debug
 
 ### Troubleshooting Development Issues
 
@@ -301,9 +299,6 @@ Database migrations are applied automatically during backend deployment via `pri
 ```bash
 # Health check
 GET /health
-
-# Debug information
-GET /debug
 ```
 
 ### Books API

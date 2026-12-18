@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { commentService } from '@/lib/api';
 import { formatNit, parseNit } from '@/lib/nits';
 import ReportButton from '@/components/ReportButton';
+import { LIMITS } from '@/lib/limits';
 
 function timeAgo(dateString) {
   const seconds = Math.floor((Date.now() - new Date(dateString)) / 1000);
@@ -147,6 +148,7 @@ const CommentSection = ({
             onChange={(e) => setText(e.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
+            maxLength={LIMITS.comment}
             className={roomy ? 'text-base' : 'text-sm min-h-[2.5rem] h-10 resize-none flex-1'}
             rows={roomy ? 4 : 1}
           />
