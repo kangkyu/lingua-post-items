@@ -1,7 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import jwt from 'jsonwebtoken';
 import pg from 'pg';
-import { DATABASE_URL, JWT_SECRET, WEB_URL } from './env.js';
+import { DATABASE_URL, JWT_SECRET, ADMIN_ID, WEB_URL } from './env.js';
 
 const insert = async (pool, table, row) => {
   const columns = Object.keys(row);
@@ -63,7 +63,7 @@ const createFactory = (pool) => {
 
 /** What the backend hands the browser after a successful Google sign-in. */
 export const sessionFor = (user) => ({
-  user: { id: user.id, email: user.email, nickname: user.nickname },
+  user: { id: user.id, email: user.email, nickname: user.nickname, isAdmin: user.id === ADMIN_ID },
   sessionToken: jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: '1h' }),
 });
 

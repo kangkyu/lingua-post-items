@@ -3,6 +3,8 @@ import { publicUserSelect, publicName } from '../lib/public-user.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { translationInclude, serializeTranslation } from '../lib/serialize.js';
 import { toThreads, serializeThread } from '../lib/versions.js';
+import { isAdmin } from '../lib/admins.js';
+import { reply } from '../lib/respond.js';
 
 export default async function handler(req, res) {
   const { id } = req.query;
@@ -100,8 +102,41 @@ export default async function handler(req, res) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Failed to update translation' }));
     }
+  } else if (req.method === 'DELETE') {
+    await deleteTranslation(req, res, id);
   } else {
-    res.writeHead(405, { 'Allow': 'GET, PUT' });
+    res.writeHead(405, { 'Allow': 'GET, PUT, DELETE' });
     res.end(`Method ${req.method} Not Allowed`);
+  }
+}
+
+/**
+ * DELETE /translations/:id -- the translation this version belongs to, every
+ * version of it, and the nitpicks on them. By its translator or an admin.
+ */
+async function deleteTranslation(req, res, id) {
+  const authResult = await authenticateUser(req);
+  if (authResult.error) return reply(res, authResult.statusCode, { error: authResult.error });
+  const user = authResult.user;
+
+  try {
+    const version = await prisma.translation.findUnique({ where: { id: Number(id) || 0 } });
+    if (!version) return reply(res, 404, { error: 'Translation not found' });
+    if (version.translatorId !== user.id && !isAdmin(user)) {
+      return reply(res, 403, { error: 'You can only delete your own translations' });
+    }
+
+    // The same thread toThreads makes: one translator, passage and language.
+    const { count } = await prisma.translation.deleteMany({
+      where: {
+        passageId: version.passageId,
+        translatorId: version.translatorId,
+        targetLanguage: version.targetLanguage,
+      },
+    });
+    reply(res, 200, { deleted: count });
+  } catch (error) {
+    console.error('Error deleting translation:', error);
+    reply(res, 500, { error: 'Failed to delete translation' });
   }
 }

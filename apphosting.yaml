@@ -15,8 +15,9 @@ env:
   # Google Secret Manager has the values
   - variable: NODE_ENV
     value: production
-  - variable: GOOGLE_CLOUD_PROJECT_ID
-    secret: projects/359757699589/secrets/GOOGLE_CLOUD_PROJECT_ID/versions/3
+  # User ids of admins, who can delete anything and review reports.
+  - variable: ADMIN_USER_IDS
+    value: "115"
   - variable: DATABASE_URL
     secret: projects/359757699589/secrets/DATABASE_URL
   - variable: DIRECT_URL

@@ -3,7 +3,8 @@ import { Link, useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Bookmark, ChevronLeft } from 'lucide-react';
-import { translationService, bookmarkService } from '@/lib/api';
+import { translationService, bookmarkService, deleteTranslation } from '@/lib/api';
+import ReportButton from '@/components/ReportButton';
 import RenderingThread from '@/components/RenderingThread';
 import SourceHeader from '@/components/SourceHeader';
 import TranslationForm from '@/components/TranslationForm';
@@ -93,6 +94,17 @@ const TranslationDetail = () => {
     (o) => o.translatorId === user.id && o.targetLanguage === thread.targetLanguage
   );
 
+  const handleDelete = async () => {
+    const whose = isMine ? 'your translation' : `${thread.createdBy}'s translation`;
+    if (!window.confirm(`Delete ${whose}, every version of it and its nitpicks? This cannot be undone.`)) return;
+    try {
+      await deleteTranslation(versionId, sessionToken);
+      navigate(isMine ? '/dashboard' : '/translations', { replace: true });
+    } catch {
+      window.alert('The translation could not be deleted. Please try again.');
+    }
+  };
+
   const openVersion = (nextId) =>
     navigate(`/translations/${nextId}`, { replace: true, state: location.state });
 
@@ -151,8 +163,23 @@ const TranslationDetail = () => {
           <Link to={`/share?edit=${versionId}`} className="px-2 text-sm text-slate-500 hover:underline">
             Fix a typo
           </Link>
+          <button type="button" onClick={handleDelete} className="ml-auto px-2 text-sm text-slate-500 hover:text-red-600 hover:underline">
+            Delete
+          </button>
         </div>
       ))}
+
+      {user && !isMine && (
+        <div className="flex flex-wrap items-center gap-4 pb-4">
+          {user.isAdmin ? (
+            <button type="button" onClick={handleDelete} className="text-xs text-red-600 hover:underline">
+              Delete this translation (admin)
+            </button>
+          ) : (
+            <ReportButton target={{ translationId: versionId }} what="translation" />
+          )}
+        </div>
+      )}
 
       {(others.length > 0 || !isMine) && (
         <footer className="border-t border-slate-200 py-4 text-sm text-slate-600 space-y-2">

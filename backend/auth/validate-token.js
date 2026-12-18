@@ -1,5 +1,6 @@
 import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
+import { isAdmin } from '../lib/admins.js';
 import { findOrCreateUser } from '../lib/accounts.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
@@ -53,7 +54,8 @@ export default async function handler(req, res) {
     const user = {
       id: dbUser.id,
       email: dbUser.email,
-      nickname: dbUser.nickname
+      nickname: dbUser.nickname,
+      isAdmin: isAdmin(dbUser),
     };
 
     res.writeHead(200, { 'Content-Type': 'application/json' });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { sentenceService } from '@/lib/api';
+import { sentenceService, deleteSentence } from '@/lib/api';
 import { LANGUAGES } from '@/lib/languages';
 import LanguageRadios from '@/components/LanguageRadios';
 import SourceHeader from '@/components/SourceHeader';
@@ -12,7 +12,7 @@ const Translate = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, signInWithGoogle } = useAuth();
+  const { user, signInWithGoogle, sessionToken } = useAuth();
   const [sentence, setSentence] = useState(null);
   const [error, setError] = useState(null);
   const [language, setLanguage] = useState(searchParams.get('lang') || '');
@@ -25,6 +25,17 @@ const Translate = () => {
 
   if (error) return <p className="text-center text-slate-600 py-12">{error}</p>;
   if (!sentence) return <p className="text-center text-slate-500 py-12">Loading…</p>;
+
+  const handleDelete = async () => {
+    const count = sentence.threads.length;
+    if (!window.confirm(`Delete this sentence and ${count === 1 ? 'its 1 translation' : `all ${count} translations`} of it? This cannot be undone.`)) return;
+    try {
+      await deleteSentence(sentence.id, sessionToken);
+      navigate('/translations', { replace: true });
+    } catch {
+      window.alert('The sentence could not be deleted. Please try again.');
+    }
+  };
 
   const mine = user && sentence.threads.find(
     (t) => t.translatorId === user.id && t.targetLanguage === language
@@ -75,6 +86,13 @@ const Translate = () => {
             />
           )}
         </div>
+      )}
+      {user?.isAdmin && (
+        <p className="border-t border-slate-200 pt-4">
+          <button type="button" onClick={handleDelete} className="text-xs text-red-600 hover:underline">
+            Delete this sentence (admin)
+          </button>
+        </p>
       )}
     </div>
   );

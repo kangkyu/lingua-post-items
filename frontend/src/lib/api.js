@@ -64,6 +64,25 @@ export const translationService = {
   }
 };
 
+const authed = (sessionToken) => ({ Authorization: `Bearer ${sessionToken}` });
+
+/** Deletes a whole translation: every version of it, with its nitpicks. */
+export const deleteTranslation = (id, sessionToken) =>
+  apiCall(`/translations/${id}`, { method: 'DELETE', headers: authed(sessionToken) });
+
+/** Admins only: the sentence and every translation of it. */
+export const deleteSentence = (id, sessionToken) =>
+  apiCall(`/sentences/${id}`, { method: 'DELETE', headers: authed(sessionToken) });
+
+export const reportService = {
+  /** `target` is { translationId } or { commentId }. */
+  create: (target, reason, sessionToken) =>
+    apiCall('/reports', { method: 'POST', headers: authed(sessionToken), body: JSON.stringify({ ...target, reason }) }),
+  list: (sessionToken) => apiCall('/reports', { headers: authed(sessionToken) }),
+  dismiss: (id, sessionToken) =>
+    apiCall(`/reports/${id}`, { method: 'DELETE', headers: authed(sessionToken) }),
+};
+
 export const sentenceService = {
   async getSentences() {
     return await apiCall('/sentences');

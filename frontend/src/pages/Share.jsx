@@ -2,14 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { translationService, passageService, sentenceService } from '@/lib/api';
-import { API_BASE_URL } from '@/lib/config.js';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import LanguageRadios from '@/components/LanguageRadios';
 import { LANGUAGES, SOURCE_LANGUAGES } from '@/lib/languages';
-import { Languages, Send, Sparkles } from 'lucide-react';
+import { Languages, Send } from 'lucide-react';
 
 const Share = () => {
   const { user, sessionToken } = useAuth();
@@ -33,8 +32,6 @@ const Share = () => {
   });
   const [isLoadingTranslation, setIsLoadingTranslation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [suggestion, setSuggestion] = useState('');
-  const [isFetchingSuggestion, setIsFetchingSuggestion] = useState(false);
 
   useEffect(() => {
     if (!passageId) return;
@@ -90,37 +87,6 @@ const Share = () => {
 
     loadTranslation();
   }, [isEditMode, editId, templateId]);
-
-  const handleTranslate = async () => {
-    if (!formData.originalText || !formData.targetLanguage) {
-      alert('Please enter the original text and a target language.');
-      return;
-    }
-    setIsFetchingSuggestion(true);
-    setSuggestion('');
-    try {
-      const response = await fetch(`${API_BASE_URL}/translate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: formData.originalText,
-          targetLanguage: formData.targetLanguage
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Translation failed');
-      }
-
-      const data = await response.json();
-      setSuggestion(data.translatedText);
-    } catch (error) {
-      console.error('Translation error:', error);
-      alert('Failed to translate text. Please try again.');
-    } finally {
-      setIsFetchingSuggestion(false);
-    }
-  };
 
   if (!user) {
     return (
@@ -253,36 +219,9 @@ const Share = () => {
             </div>
 
             <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="block text-sm font-medium text-slate-700">
-                  Your Translation{isEditMode ? '' : ' (Optional)'}
-                </label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleTranslate}
-                  disabled={isFetchingSuggestion}
-                  className="text-teal-600 hover:text-teal-700"
-                >
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  {isFetchingSuggestion ? 'Translating...' : 'Translate'}
-                </Button>
-              </div>
-
-              {(suggestion || isFetchingSuggestion) && (
-                <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-md">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Sparkles className="w-4 h-4 text-amber-600" />
-                    <span className="text-sm font-medium text-amber-700">Suggestion</span>
-                  </div>
-                  {isFetchingSuggestion ? (
-                    <p className="text-sm text-amber-600 italic">Translating...</p>
-                  ) : (
-                    <p className="text-sm text-slate-700">{suggestion}</p>
-                  )}
-                </div>
-              )}
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Your Translation{isEditMode ? '' : ' (Optional)'}
+              </label>
 
               <Textarea
                 rows={3}

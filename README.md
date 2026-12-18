@@ -94,9 +94,6 @@ DIRECT_URL="your_supabase_direct_url"
 # Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
-
-# Google Cloud Translation
-GOOGLE_CLOUD_PROJECT_ID=your_project_id
 ```
 
 4. **Start development servers**:
@@ -325,14 +322,6 @@ GET /translations
 
 # Get translations for specific book
 GET /translations/book/:bookId
-
-# Translate text
-POST /translate
-Content-Type: application/json
-{
-  "text": "Hello world",
-  "targetLanguage": "es"
-}
 ```
 
 ### Authentication API

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Translaticism (formerly Lingua Post; the repo and Firebase project keep the old names) is a site where people translate sentences they love and nitpick each other's translations. Built with React frontend and Node.js backend, using Google OAuth for authentication and Google Translate API for translations.
+Translaticism (formerly Lingua Post; the repo and Firebase project keep the old names) is a site where people translate sentences they love and nitpick each other's translations. Built with React frontend and Node.js backend, using Google OAuth for authentication. Translations are written by people; the app has no machine translation.
 
 ## Development Commands
 
@@ -83,6 +83,13 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 - `/translations` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
 - `/nitpick` serves someone else's translation at random to critique (`GET /nitpicks/random`), preferring those nobody has nitpicked
 
+### Moderation
+
+- People delete their own translations (`DELETE /translations/:id` removes every version of it) and nitpicks.
+- Anyone signed in can report someone else's translation or nitpick (`POST /reports`); a `Report` is deleted along with what it reports.
+- **Admins** are the user ids in `ADMIN_USER_IDS` (`backend/lib/admins.js`). They can delete any translation, nitpick or sentence (`DELETE /sentences/:id`), and review reports at `/admin/reports`. The frontend learns `isAdmin` at sign-in, but only the backend's check counts.
+- `/privacy` and `/terms` are in `frontend/src/pages/Policies.jsx`. Update them, and their effective date, when what the app collects or shows changes.
+
 ### Frontend Structure
 
 - **Routing**: React Router v7 in `App.jsx`
@@ -93,7 +100,7 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 
 ### Database Schema (Prisma)
 
-Core models: `User`, `Session`, `Work`, `Passage`, `Translation`, `Bookmark`, `Comment`
+Core models: `User`, `Session`, `Work`, `Passage`, `Translation`, `Bookmark`, `Comment`, `Report`
 
 The source text is separate from the translations of it:
 
@@ -121,8 +128,8 @@ Routes returning translations use `translationInclude` / `serializeTranslation` 
 - `DATABASE_URL` - PostgreSQL connection string (Supabase)
 - `DIRECT_URL` - Direct DB connection for migrations
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` - OAuth credentials
-- `GOOGLE_CLOUD_PROJECT_ID` - For Google Translate API
 - `JWT_SECRET` - Signs session JWT tokens
+- `ADMIN_USER_IDS` - Comma-separated user ids of admins (in production, set in `apphosting.yaml`)
 
 ## Deployment
 
