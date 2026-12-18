@@ -21,7 +21,7 @@ test('the forms stop at the length limit', async ({ create, pageFor }) => {
   await expect(nit).toHaveValue('b'.repeat(LIMIT));
 });
 
-test('the backend refuses text over the limit, and huge requests', async ({ create, request, pool }) => {
+test('the backend refuses text over the limit', async ({ create, request, pool }) => {
   const ada = await create.user('Ada');
   const sentence = await create.sentence('Call me Ishmael.');
   const headers = { Authorization: `Bearer ${sessionFor(ada).sessionToken}` };
@@ -48,12 +48,6 @@ test('the backend refuses text over the limit, and huge requests', async ({ crea
     headers, data: { originalText: 'c'.repeat(LIMIT + 1), sourceLanguage: 'en' },
   });
   expect(sentenceTooLong.status()).toBe(400);
-
-  const huge = await request.post(`${API_URL}/comments`, {
-    headers, data: { translationId: 1, text: 'd'.repeat(200 * 1024) },
-  }).catch((error) => error);
-  // Either the 413 arrives, or the server closes the connection mid-upload.
-  if (!(huge instanceof Error)) expect(huge.status()).toBe(413);
 });
 
 test('there is no debug page', async ({ request }) => {

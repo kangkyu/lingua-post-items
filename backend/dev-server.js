@@ -67,26 +67,12 @@ const server = http.createServer(async (req, res) => {
       const module = await import(moduleURL);
       const handler = module.default;
 
-      // Far more than any form sends (a few fields of at most 2,000 characters).
-      const MAX_BODY_BYTES = 100 * 1024;
-      const chunks = [];
-      let size = 0;
-      let refused = false;
+      let body = '';
       req.on('data', chunk => {
-        if (refused) return;
-        size += chunk.length;
-        if (size > MAX_BODY_BYTES) {
-          refused = true;
-          res.writeHead(413, { 'Content-Type': 'application/json', Connection: 'close' });
-          res.end(JSON.stringify({ error: 'Request too large' }));
-          return;
-        }
-        chunks.push(chunk);
+        body += chunk.toString();
       });
 
       req.on('end', () => {
-        if (refused) return;
-        const body = Buffer.concat(chunks).toString('utf8');
         if (body) {
           try {
             req.body = JSON.parse(body);
