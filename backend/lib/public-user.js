@@ -1,7 +1,7 @@
 /**
- * What other people may know about a user: an id and a nickname. `name`,
- * `email` and `avatar` come from Google and identify a real person, so they
- * are only ever sent to that person. Load users for display with
+ * What other people may know about a user: an id and a nickname. `email`
+ * comes from Google and identifies a real person, so it is only ever sent to
+ * that person. Load users for display with
  * publicUserSelect, so the rest never leaves the database.
  */
 export const publicUserSelect = { id: true, nickname: true };

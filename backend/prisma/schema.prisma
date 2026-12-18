@@ -14,10 +14,8 @@ datasource db {
 
 model User {
   id        Int   @id @default(autoincrement())
+  /// From Google, to recognize you at sign-in. Never shown to other people.
   email     String   @unique
-  /// Real name and photo from Google. Never shown to other people.
-  name      String?
-  avatar    String?
   /// What other people see. Random at first sign-in, then theirs to change.
   nickname  String?  @unique
   createdAt DateTime @default(now()) @map("created_at")

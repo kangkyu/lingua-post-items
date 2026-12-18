@@ -8,15 +8,19 @@ export const isNicknameTaken = async (nickname, exceptUserId) => !!await prisma.
   select: { id: true },
 });
 
-/** The user for a verified Google profile, given a nickname if they have none. */
-export async function findOrCreateUser({ email, name, picture }) {
+/**
+ * The user for a verified Google account, given a nickname if they have none.
+ * Only the email address is kept: Google's name and photo for the person are
+ * never asked for or stored.
+ */
+export async function findOrCreateUser({ email }) {
   const existing = await prisma.user.findUnique({ where: { email } });
-  const nickname = existing?.nickname ?? await randomNickname(isNicknameTaken);
-  const details = { name, avatar: picture, nickname };
+  if (existing?.nickname) return existing;
 
+  const nickname = await randomNickname(isNicknameTaken);
   return prisma.user.upsert({
     where: { email },
-    update: details,
-    create: { email, ...details },
+    update: { nickname },
+    create: { email, nickname },
   });
 }

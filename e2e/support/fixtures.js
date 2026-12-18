@@ -21,13 +21,11 @@ const createFactory = (pool) => {
   const yesterday = now.getTime() - 24 * 60 * 60 * 1000;
 
   return {
-    // `name` and `avatar` stand in for what Google gives us, and should never
-    // turn up on a page.
+    // The email address is what Google gives us, and should never turn up on
+    // a page.
     user: (nickname, overrides = {}) => insert(pool, 'users', {
       nickname,
-      name: `${nickname} Realname`,
       email: `${nickname.toLowerCase()}@example.test`,
-      avatar: `https://photos.example.test/${nickname.toLowerCase()}.jpg`,
       updated_at: now,
       ...overrides,
     }),

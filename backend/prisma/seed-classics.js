@@ -8,8 +8,7 @@ async function main() {
     update: {},
     create: {
       email: 'soyeon.kim@example.com',
-      name: '김소연',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face'
+      nickname: '김소연',
     },
   });
 
@@ -147,7 +146,7 @@ async function main() {
   }
 
   console.log('✅ Classics seed completed successfully');
-  console.log(`👤 Created 1 user: ${translator.name}`);
+  console.log(`👤 Created 1 user: ${translator.nickname}`);
   console.log(`📝 Created ${createdTranslations.length} EN→KO translations`);
 }
 
