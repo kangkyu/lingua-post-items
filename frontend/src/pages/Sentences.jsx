@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { sentenceService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
-import { Search, Shuffle } from 'lucide-react';
+import { Search } from 'lucide-react';
 import LanguageSelect from '@/components/LanguageSelect';
 
 const VIEWS = {
@@ -119,7 +119,7 @@ const Sentences = () => {
             to={`/nitpick${language ? `?lang=${encodeURIComponent(language)}` : ''}`}
             className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium"
           >
-            <Shuffle className="w-4 h-4" />
+            <span aria-hidden="true">🚀</span>
             Nitpick a random one
           </Link>
           <Link
