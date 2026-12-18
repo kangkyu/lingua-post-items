@@ -193,7 +193,8 @@ export const Terms = () => (
     <p>
       To the extent permitted by law, we are not liable for indirect, incidental, special,
       consequential or punitive damages, or for lost data, profits or revenue, and our total
-      liability arising out of the Service is limited to US$50.
+      liability arising out of the Service is limited to the amount you paid us to use it in the
+      12 months before the claim. The Service is free, so that amount is zero.
     </p>
 
     <h2>7. Ending your use</h2>
