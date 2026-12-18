@@ -11,7 +11,7 @@ export const getGoogleAuthUrl = async () => {
     client_id: GOOGLE_CLIENT_ID,
     redirect_uri: REDIRECT_URI,
     response_type: 'id_token token',
-    scope: 'openid email profile',
+    scope: 'openid email', // only the email address: no name or photo
     nonce: Date.now().toString()
   });
 

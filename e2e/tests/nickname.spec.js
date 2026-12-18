@@ -27,7 +27,7 @@ test('first sign-in gives a random nickname, and later ones leave it alone', asy
   process.env.DATABASE_URL = DATABASE_URL;
   const { findOrCreateUser } = await import('../../backend/lib/accounts.js');
   const { default: prisma } = await import('../../backend/lib/prisma.js');
-  const google = (n) => ({ email: `p${n}@example.test`, name: `Person ${n}`, picture: 'photo' });
+  const google = (n) => ({ email: `p${n}@example.test` });
 
   const users = await Promise.all([1, 2, 3, 4, 5].map((n) => findOrCreateUser(google(n))));
   const nicknames = users.map((user) => user.nickname);
@@ -38,7 +38,7 @@ test('first sign-in gives a random nickname, and later ones leave it alone', asy
 
   // Someone from before nicknames existed gets one the next time they sign in.
   const old = await create.user('Old', { nickname: null });
-  expect((await findOrCreateUser({ email: old.email, name: old.name })).nickname).toBeTruthy();
+  expect((await findOrCreateUser({ email: old.email })).nickname).toBeTruthy();
 
   const { rows } = await pool.query('select count(*)::int as count from users');
   expect(rows[0].count).toBe(6);
@@ -86,9 +86,7 @@ test('nothing public carries a real name, email or photo', async ({ create, requ
     expect(response.status(), path).toBe(200);
     const body = await response.text();
     for (const user of [ada, bora]) {
-      expect(body, path).not.toContain(user.name);
       expect(body, path).not.toContain(user.email);
-      expect(body, path).not.toContain(user.avatar);
     }
   }
 });

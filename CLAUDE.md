@@ -112,7 +112,7 @@ The source text is separate from the translations of it:
 - `Bookmark` and `Comment` point at a Translation. Composite unique on bookmarks: `(userId, translationId)`.
 - **Versions are derived, not stored.** The same translator translating the same passage into the same language again is a new version of their rendering. `backend/lib/versions.js` groups them into threads; lists show only the latest version, `/translations/:id` has them all.
 - **A nitpick is a `Comment` by someone other than the translator.** One aimed at particular words stores them as a leading `> quoted words` line in the text (`frontend/src/lib/nits.js`).
-- **Never show `User.name`, `email` or `avatar` to anyone else**: they come from Google and identify a real person. Other people see `nickname`, which is random at first sign-in (`findOrCreateUser` in `backend/lib/accounts.js`) and unique ignoring case. Load users for display with `publicUserSelect` and name them with `publicName` (`backend/lib/public-user.js`).
+- **Never show a user's `email` to anyone else**: it comes from Google and identifies a real person. Sign-in asks Google only for the email address (scopes `openid email`); names and photos are never requested or stored. Other people see `nickname`, which is random at first sign-in (`findOrCreateUser` in `backend/lib/accounts.js`) and unique ignoring case. Load users for display with `publicUserSelect` and name them with `publicName` (`backend/lib/public-user.js`).
 - Cascade deletes on all foreign keys.
 - Prisma client is a singleton via `backend/lib/prisma.js` (uses `globalThis` to prevent multiple instances in dev)
 

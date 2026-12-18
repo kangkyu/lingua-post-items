@@ -32,10 +32,10 @@ export const Privacy = () => (
     <h2>1. What we collect</h2>
     <ul>
       <li>
-        <strong>Your Google account.</strong> You sign in with Google (scopes <code>openid</code>,{' '}
-        <code>email</code> and <code>profile</code>). We receive and store your email address, your
-        name and the address of your profile photo. We use your email address to recognize you when
-        you sign in again. Your email address, name and photo are never shown to other people.
+        <strong>Your email address.</strong> You sign in with Google (scopes <code>openid</code> and{' '}
+        <code>email</code>). We receive and store only your email address, and use it to recognize you
+        when you sign in again. It is never shown to other people. We do not ask Google for your
+        name or photo.
       </li>
       <li>
         <strong>Your nickname.</strong> When you first sign in you are given a random nickname, which
