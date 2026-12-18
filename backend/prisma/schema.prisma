@@ -20,6 +20,8 @@ model User {
   avatar    String?
   /// What other people see. Random at first sign-in, then theirs to change.
   nickname  String?  @unique
+  /// Notifications from after this are new. Set when they open /notifications.
+  notificationsSeenAt DateTime @default(now()) @map("notifications_seen_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

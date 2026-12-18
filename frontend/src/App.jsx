@@ -14,6 +14,7 @@ import Read from '@/pages/Read';
 import TranslationDetail from '@/pages/TranslationDetail';
 import AuthCallback from '@/pages/AuthCallback';
 import Reports from '@/pages/Reports';
+import Notifications from '@/pages/Notifications';
 import { Privacy, Terms } from '@/pages/Policies';
 
 // Visitors get the landing page; anyone signed in goes straight to work.
@@ -47,6 +48,7 @@ function App() {
                 <Route path="/read" element={<Read />} />
                 <Route path="/read/:workId" element={<Read />} />
                 <Route path="/translations/:id" element={<TranslationDetail />} />
+                <Route path="/notifications" element={<Notifications />} />
                 <Route path="/admin/reports" element={<Reports />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />

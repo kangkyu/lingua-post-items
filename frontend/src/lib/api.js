@@ -74,6 +74,11 @@ export const deleteTranslation = (id, sessionToken) =>
 export const deleteSentence = (id, sessionToken) =>
   apiCall(`/sentences/${id}`, { method: 'DELETE', headers: authed(sessionToken) });
 
+export const notificationService = {
+  list: (sessionToken) => apiCall('/notifications', { headers: authed(sessionToken) }),
+  markSeen: (sessionToken) => apiCall('/notifications', { method: 'PUT', headers: authed(sessionToken) }),
+};
+
 export const reportService = {
   /** `target` is { translationId } or { commentId }. */
   create: (target, reason, sessionToken) =>
