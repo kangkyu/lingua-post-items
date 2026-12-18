@@ -35,10 +35,6 @@ const apiCall = async (endpoint, options = {}) => {
 };
 
 export const translationService = {
-  async getAllTranslations() {
-    return await apiCall('/translations');
-  },
-
   async getTranslationById(id) {
     return await apiCall(`/translations/${id}`);
   },

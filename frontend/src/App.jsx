@@ -6,7 +6,6 @@ import Landing from '@/pages/Landing';
 import Sentences from '@/pages/Sentences';
 import Translate from '@/pages/Translate';
 import Nitpick from '@/pages/Nitpick';
-import Feed from '@/pages/Feed';
 import Share from '@/pages/Share';
 import Profile from '@/pages/Profile';
 import Bookmarks from '@/pages/Bookmarks';
@@ -39,7 +38,6 @@ function App() {
                 <Route path="/translations" element={<Sentences />} />
                 <Route path="/sentences/:id" element={<Translate />} />
                 <Route path="/nitpick" element={<Nitpick />} />
-                <Route path="/feed" element={<Feed />} />
                 <Route path="/share" element={<Share />} />
                 <Route path="/dashboard" element={<Profile />} />
                 <Route path="/profile/:userId" element={<Profile />} />

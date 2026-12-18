@@ -5,7 +5,6 @@ import { nitpickService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
 import { Button } from '@/components/ui/button';
 import RenderingThread from '@/components/RenderingThread';
-import { Shuffle } from 'lucide-react';
 import LanguageSelect from '@/components/LanguageSelect';
 
 /** Someone else's translation at random: critique it, or pass, then the next. */
@@ -77,7 +76,7 @@ const Nitpick = () => {
             variant={posted ? 'default' : 'outline'}
             className={posted ? 'bg-teal-700 hover:bg-teal-800' : ''}
           >
-            <Shuffle className="w-4 h-4 mr-2" />
+            <span aria-hidden="true" className="mr-2">🚀</span>
             {posted ? 'Next' : 'Skip'}
           </Button>
         )}

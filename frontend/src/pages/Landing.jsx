@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Shuffle } from 'lucide-react';
 
 /** One sentence going round the loop once, set the way the app shows it. */
 const WorkedExample = () => (
@@ -55,7 +54,7 @@ const Landing = () => (
             to="/nitpick"
             className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-teal-700 hover:bg-teal-800 text-white font-medium"
           >
-            <Shuffle className="w-4 h-4" />
+            <span aria-hidden="true">🚀</span>
             Nitpick a random one
           </Link>
           <Link to="/translations" className="text-teal-700 font-medium hover:underline">

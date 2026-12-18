@@ -108,7 +108,7 @@ The source text is separate from the translations of it:
 
 - **`Work`** — one source text in its original language. Unique on `(title, language)`, so the same title in two languages is two works.
 - **`Passage`** — one sentence/paragraph of a Work, in the original language, ordered by `position` (unique per work), with optional `chapter`, `pageNumber`, `context`. **A passage can have zero translations** — that is how an untranslated chapter is represented.
-- **`Translation`** — one person's rendering of one Passage (`text`, `targetLanguage`, `translatorId`). Several translations of the same passage and language are expected, not a conflict; that is the comparison the feed shows.
+- **`Translation`** — one person's rendering of one Passage (`text`, `targetLanguage`, `translatorId`). Several translations of the same passage and language are expected, not a conflict; that is the comparison the translations list shows.
 - `Bookmark` and `Comment` point at a Translation. Composite unique on bookmarks: `(userId, translationId)`.
 - **Versions are derived, not stored.** The same translator translating the same passage into the same language again is a new version of their rendering. `backend/lib/versions.js` groups them into threads; lists show only the latest version, `/translations/:id` has them all.
 - **A nitpick is a `Comment` by someone other than the translator.** One aimed at particular words stores them as a leading `> quoted words` line in the text (`frontend/src/lib/nits.js`).
