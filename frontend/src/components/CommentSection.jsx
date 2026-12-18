@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { commentService } from '@/lib/api';
 import { formatNit, parseNit } from '@/lib/nits';
+import ReportButton from '@/components/ReportButton';
 
 function timeAgo(dateString) {
   const seconds = Math.floor((Date.now() - new Date(dateString)) / 1000);
@@ -104,7 +105,7 @@ const CommentSection = ({
       {comments.map(comment => (
         <div key={comment.id} className="flex items-start gap-2">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 to={`/profile/${comment.user.id}`}
                 className="text-xs font-medium text-teal-600 hover:underline"
@@ -112,7 +113,7 @@ const CommentSection = ({
                 {comment.user.name}
               </Link>
               <span className="text-xs text-slate-400">{timeAgo(comment.createdAt)}</span>
-              {user && user.id === comment.user.id && (
+              {user && (user.id === comment.user.id || user.isAdmin) && (
                 <button
                   onClick={() => handleDelete(comment.id)}
                   aria-label="Delete comment"
@@ -120,6 +121,9 @@ const CommentSection = ({
                 >
                   <Trash2 className="w-3 h-3" />
                 </button>
+              )}
+              {user && user.id !== comment.user.id && !user.isAdmin && (
+                <ReportButton target={{ commentId: comment.id }} what="nitpick" compact className="ml-auto" />
               )}
             </div>
             <CommentBody text={comment.text} />

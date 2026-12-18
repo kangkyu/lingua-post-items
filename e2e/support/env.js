@@ -14,6 +14,8 @@ if (!['localhost', '127.0.0.1'].includes(hostname) || pathname !== '/translatici
 }
 
 export const JWT_SECRET = 'system-test-secret';
+// Make an admin with create.user(name, { id: ADMIN_ID }).
+export const ADMIN_ID = 900;
 export const API_PORT = 3977;
 export const WEB_PORT = 5977;
 export const API_URL = `http://localhost:${API_PORT}`;

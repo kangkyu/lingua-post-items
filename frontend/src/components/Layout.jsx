@@ -10,7 +10,8 @@ import {
   Menu,
   X,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  Flag
 } from 'lucide-react';
 
 const Layout = ({ children }) => {
@@ -93,6 +94,16 @@ const Layout = ({ children }) => {
                           <Bookmark className="w-4 h-4" />
                           <span>Bookmarks</span>
                         </Link>
+                        {user.isAdmin && (
+                          <Link
+                            to="/admin/reports"
+                            className="flex items-center space-x-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                            onClick={() => setIsUserMenuOpen(false)}
+                          >
+                            <Flag className="w-4 h-4" />
+                            <span>Reports</span>
+                          </Link>
+                        )}
                         <button
                           onClick={() => {
                             setIsUserMenuOpen(false);
@@ -163,6 +174,12 @@ const Layout = ({ children }) => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {children}
       </main>
+
+      <footer className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+        <Link to="/privacy" className="hover:text-slate-700 hover:underline">Privacy</Link>
+        <Link to="/terms" className="hover:text-slate-700 hover:underline">Terms</Link>
+        <a href="https://lininglink.com" className="hover:text-slate-700 hover:underline">Lining Link LLC</a>
+      </footer>
     </div>
   );
 };

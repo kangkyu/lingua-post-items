@@ -28,6 +28,7 @@ model User {
   bookmarks   Bookmark[]
   sessions    Session[]
   comments    Comment[]
+  reports     Report[]
 
   @@map("users")
 }
@@ -97,6 +98,7 @@ model Translation {
   translator   User    @relation(fields: [translatorId], references: [id], onDelete: Cascade)
   bookmarks    Bookmark[]
   comments     Comment[]
+  reports      Report[]
 
   @@index([passageId])
   @@map("translations")
@@ -126,6 +128,25 @@ model Comment {
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   translationId Int         @map("translation_id")
   translation   Translation @relation(fields: [translationId], references: [id], onDelete: Cascade)
+  reports       Report[]
 
   @@map("comments")
+}
+
+/// Someone flagging a translation or a nitpick for an admin to look at. Exactly
+/// one of translationId and commentId is set. Deleting what was reported
+/// deletes the report with it.
+model Report {
+  id        Int      @id @default(autoincrement())
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  reporterId    Int          @map("reporter_id")
+  reporter      User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  translationId Int?         @map("translation_id")
+  translation   Translation? @relation(fields: [translationId], references: [id], onDelete: Cascade)
+  commentId     Int?         @map("comment_id")
+  comment       Comment?     @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
 }

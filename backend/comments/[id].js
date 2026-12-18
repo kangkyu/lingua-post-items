@@ -1,5 +1,6 @@
 import prisma from '../lib/prisma.js';
 import { authenticateUser } from '../auth/middleware.js';
+import { isAdmin } from '../lib/admins.js';
 
 export default async function handler(req, res) {
   if (req.method === 'DELETE') {
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
         return res.end(JSON.stringify({ error: 'Comment not found' }));
       }
 
-      if (comment.userId !== user.id) {
+      if (comment.userId !== user.id && !isAdmin(user)) {
         res.writeHead(403, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'Not authorized to delete this comment' }));
       }

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { DATABASE_URL, JWT_SECRET, API_PORT, WEB_PORT, API_URL, WEB_URL } from './support/env.js';
+import { DATABASE_URL, JWT_SECRET, ADMIN_ID, API_PORT, WEB_PORT, API_URL, WEB_URL } from './support/env.js';
 
 export default defineConfig({
   testDir: './tests',
@@ -19,7 +19,9 @@ export default defineConfig({
       command: 'node dev-server.js',
       cwd: '../backend',
       url: `${API_URL}/health`,
-      env: { DATABASE_URL, DIRECT_URL: DATABASE_URL, JWT_SECRET, PORT: String(API_PORT) },
+      env: {
+        DATABASE_URL, DIRECT_URL: DATABASE_URL, JWT_SECRET, PORT: String(API_PORT), ADMIN_USER_IDS: String(ADMIN_ID),
+      },
       // Never borrow a server that is already up: it may be on production.
       reuseExistingServer: false,
     },

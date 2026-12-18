@@ -3,6 +3,7 @@ import { parseNickname, serializePublicUser } from '../lib/public-user.js';
 import { isNicknameTaken } from '../lib/accounts.js';
 import { authenticateUser } from '../auth/middleware.js';
 import { listUserTranslations } from '../lib/user-translations.js';
+import { isAdmin } from '../lib/admins.js';
 
 /**
  * GET /profile -- your own profile.
@@ -47,7 +48,8 @@ export default async function handler(req, res) {
         ...serializePublicUser(userData),
         nickname: userData.nickname,
         email: userData.email,
-        createdAt: userData.createdAt
+        createdAt: userData.createdAt,
+        isAdmin: isAdmin(userData),
       },
       stats: {
         translationsCount: translations.length,
