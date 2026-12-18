@@ -8,8 +8,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-producti
 describe('Auth API', () => {
   let server;
 
-  beforeAll(() => {
-    server = createTestServer();
+  beforeAll(async () => {
+    server = await createTestServer();
   });
 
   describe('POST /auth/validate-token', () => {

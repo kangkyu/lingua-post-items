@@ -54,10 +54,12 @@ npm run db:studio   # Open Prisma Studio GUI
 
 ### Backend API Pattern
 
-The backend uses a **raw Node.js HTTP server** (not Express) with a custom file-based routing system (`backend/dev-server.js`). Routes are determined by file paths:
-- `backend/works/index.js` → `GET /works`
-- `backend/works/[id].js` → `GET /works/:id` (dynamic parameter extracted from bracket syntax into `req.query`)
-- `backend/passages/[id].js` → `GET /passages/:id`
+The backend uses a **raw Node.js HTTP server** (not Express). **Every route is listed in `backend/routes.js`**, as a path and the handler file for it; `backend/lib/router.js` matches requests against that list and nothing else is reachable. To add a route, write the handler and add a line there:
+- `['/works', works]` from `backend/works/index.js` → `/works`
+- `['/works/:id', work]` from `backend/works/[id].js` → `/works/:id`, with the `:id` part in `req.query.id`
+- The first match wins, so a fixed path goes before a `:name` one beside it (`/bookmarks/check-translation` before `/bookmarks/:id`)
+
+Routes are imported once when the server starts; `npm run dev` in `backend/` restarts it on changes.
 
 Each route file exports a default async handler: `export default async function handler(req, res)`. The `res` object uses raw Node.js methods (`res.writeHead(status, headers)`, `res.end(JSON.stringify(data))`), not Express helpers. CORS is handled automatically by the server. Query params are in `req.query`, parsed JSON body in `req.body`.
 
