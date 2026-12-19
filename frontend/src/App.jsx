@@ -14,6 +14,7 @@ import AuthCallback from '@/pages/AuthCallback';
 import Reports from '@/pages/Reports';
 import Notifications from '@/pages/Notifications';
 import { Privacy, Terms } from '@/pages/Policies';
+import NotFound from '@/pages/NotFound';
 
 // Visitors get the landing page; anyone signed in goes straight to work.
 const Home = () => {
@@ -48,6 +49,7 @@ function App() {
                 <Route path="/admin/reports" element={<Reports />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </Layout>
           } />

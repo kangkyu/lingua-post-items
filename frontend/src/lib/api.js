@@ -22,6 +22,7 @@ const apiCall = async (endpoint, options = {}) => {
 
     if (!response.ok) {
       const error = new Error(`API call failed: ${response.status} ${response.statusText}`);
+      error.status = response.status;
       // What the backend said was wrong, where a form can show it.
       if (response.status < 500) error.reason = (await response.json().catch(() => null))?.error;
       throw error;

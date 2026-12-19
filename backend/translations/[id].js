@@ -11,17 +11,16 @@ export default async function handler(req, res) {
   const { id } = req.query;
 
   if (req.method === 'GET') {
+    // Not a whole number, like /translations/abc: no such translation.
+    if (!/^\d+$/.test(id)) return reply(res, 404, { error: 'Translation not found' });
+
     try {
       const translation = await prisma.translation.findUnique({
         where: { id: parseInt(id) },
         include: translationInclude,
       });
 
-      if (!translation) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Translation not found' }));
-        return;
-      }
+      if (!translation) return reply(res, 404, { error: 'Translation not found' });
 
       // This id is one version of one person's rendering. Send the whole
       // thread with it, and point at everyone else's without their text.
