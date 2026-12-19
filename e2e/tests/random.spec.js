@@ -13,7 +13,7 @@ const pressRandom = async (page) => {
   return translationId;
 };
 
-test('the random button opens any translation, your own and nitpicked ones too', async ({ create, pageFor }) => {
+test('the random button opens any translation, always its newest version', async ({ create, pageFor }) => {
   const ada = await create.user('Ada');
   const bora = await create.user('Bora');
   const one = await create.translation(await create.sentence('One.'), ada, 'Uno.'); // her own
@@ -21,21 +21,17 @@ test('the random button opens any translation, your own and nitpicked ones too',
   const two = await create.translation(await create.sentence('Two.'), bora, 'Dos.');
   await create.nitpick(two, ada, 'Hers already.');
   const three = await create.sentence('Three.');
-  const older = await create.translation(three, bora, 'Tres.');
-  const newer = await create.translation(three, bora, 'Tres, mejor.'); // every version counts
-  const all = [one.id, two.id, older.id, newer.id];
+  await create.translation(three, bora, 'Tres.');
+  await create.translation(three, bora, 'Tres, casi.');
+  const newest = await create.translation(three, bora, 'Tres, mejor.');
   const page = await pageFor(ada);
 
   await page.goto('/translations');
   const seen = new Set();
-  // Picks are random, so press until all four have come up (missing one in
-  // 40 presses is about a one-in-25,000 chance).
-  for (let i = 0; i < 40 && seen.size < all.length; i += 1) {
-    const id = await pressRandom(page);
-    expect(all).toContain(id);
-    seen.add(id);
-  }
-  expect(seen.size).toBe(all.length);
+  // Picks are random, so press until all three have come up (missing one in
+  // 30 presses is about a one-in-50,000 chance).
+  for (let i = 0; i < 30 && seen.size < 3; i += 1) seen.add(await pressRandom(page));
+  expect([...seen].sort((a, b) => a - b)).toEqual([one.id, two.id, newest.id]);
 });
 
 test('from the list, the random pick keeps to the language chosen there', async ({ create, page }) => {
