@@ -17,7 +17,7 @@ const MAX_LENGTH = 30;
 /** Returns { nickname } cleaned up, or { error } saying what is wrong with it. */
 export function parseNickname(input) {
   const nickname = typeof input === 'string'
-    ? input.normalize('NFC').replace(/\s+/g, ' ').trim()
+    ? input.normalize('NFC').trim()
     : '';
   const length = [...nickname].length;
 
@@ -27,9 +27,13 @@ export function parseNickname(input) {
   if (nickname.includes('@')) {
     return { error: 'A nickname cannot contain @, so nobody posts their email by accident.' };
   }
-  // Invisible characters would let one nickname pass for another.
-  if (/\p{C}/u.test(nickname)) {
-    return { error: 'That nickname contains characters that cannot be shown.' };
+  if (/\s/u.test(nickname)) {
+    return { error: 'A nickname cannot contain spaces. Try _ or . instead.' };
+  }
+  // Like a username anywhere: letters in any script, digits, _ . and -.
+  // Nothing invisible, so one nickname cannot pass for another.
+  if (!/^[\p{L}\p{M}\p{N}_.-]+$/u.test(nickname)) {
+    return { error: 'A nickname can use only letters, numbers, _ . and -.' };
   }
   return { nickname };
 }

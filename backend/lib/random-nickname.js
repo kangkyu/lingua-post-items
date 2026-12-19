@@ -13,14 +13,22 @@ const NOUNS = [
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+// Written the ways people write their own usernames, never with a space.
+const STYLES = [
+  (a, n) => `${a}${n}`.toLowerCase(),
+  (a, n) => `${a}_${n}`.toLowerCase(),
+  (a, n) => `${a}.${n}`.toLowerCase(),
+  (a, n) => `${a}${n}`,
+];
+
 /**
  * A nickname nobody has yet, to start someone off with. `isTaken` is asked
  * about each candidate; if plain ones keep being taken, a number is added.
  */
 export async function randomNickname(isTaken) {
   for (let attempt = 0; ; attempt++) {
-    const words = `${pick(ADJECTIVES)} ${pick(NOUNS)}`;
-    const nickname = attempt < 5 ? words : `${words} ${Math.floor(Math.random() * 10_000)}`;
+    const words = pick(STYLES)(pick(ADJECTIVES), pick(NOUNS));
+    const nickname = attempt < 5 ? words : `${words}${Math.floor(Math.random() * 10_000)}`;
     if (!await isTaken(nickname)) return nickname;
   }
 }

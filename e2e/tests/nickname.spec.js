@@ -2,7 +2,7 @@ import { test, expect } from '../support/fixtures.js';
 import { API_URL, DATABASE_URL } from '../support/env.js';
 
 test('changing your nickname changes it on what you already posted', async ({ create, pageFor }) => {
-  const ada = await create.user('Quiet Heron');
+  const ada = await create.user('quiet_heron');
   const bora = await create.user('Bora');
   const boras = await create.translation(await create.sentence('One.'), bora, 'Uno.');
   await create.nitpick(boras, ada, 'Too short.');
@@ -10,7 +10,7 @@ test('changing your nickname changes it on what you already posted', async ({ cr
 
   await page.goto('/dashboard');
   await page.getByRole('button', { name: 'Change nickname' }).click();
-  await expect(page.getByLabel('Nickname')).toHaveValue('Quiet Heron');
+  await expect(page.getByLabel('Nickname')).toHaveValue('quiet_heron');
   await page.getByLabel('Nickname').fill('Moss');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Moss' })).toBeVisible();
@@ -18,7 +18,7 @@ test('changing your nickname changes it on what you already posted', async ({ cr
 
   await page.goto(`/translations/${boras.id}`);
   await expect(page.getByRole('link', { name: 'Moss' })).toBeVisible();
-  await expect(page.getByText('Quiet Heron')).toHaveCount(0);
+  await expect(page.getByText('quiet_heron')).toHaveCount(0);
 });
 
 // Google cannot be driven from here, so this calls what the backend does with
@@ -32,7 +32,7 @@ test('first sign-in gives a random nickname, and later ones leave it alone', asy
   const users = await Promise.all([1, 2, 3, 4, 5].map((n) => findOrCreateUser(google(n))));
   const nicknames = users.map((user) => user.nickname);
   expect(new Set(nicknames).size).toBe(5);
-  for (const nickname of nicknames) expect(nickname).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+/);
+  for (const nickname of nicknames) expect(nickname).toMatch(/^[A-Za-z._]+\d*$/);
 
   expect((await findOrCreateUser(google(1))).nickname).toBe(nicknames[0]);
 

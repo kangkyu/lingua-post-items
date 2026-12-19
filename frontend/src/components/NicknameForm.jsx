@@ -43,7 +43,9 @@ const NicknameForm = ({ current, onSaved }) => {
       </div>
       {error
         ? <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>
-        : <p className="mt-2 text-sm text-slate-500">This is the only name other people see.</p>}
+        : <p className="mt-2 text-sm text-slate-500">
+            This is the only name other people see. Letters, numbers, _ . and -, no spaces.
+          </p>}
     </form>
   );
 };
