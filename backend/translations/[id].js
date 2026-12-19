@@ -11,17 +11,16 @@ export default async function handler(req, res) {
   const { id } = req.query;
 
   if (req.method === 'GET') {
+    // Not a whole number, like /translations/abc: no such translation.
+    if (!/^\d+$/.test(id)) return reply(res, 404, { error: 'Translation not found' });
+
     try {
       const translation = await prisma.translation.findUnique({
         where: { id: parseInt(id) },
         include: translationInclude,
       });
 
-      if (!translation) {
-        res.writeHead(404, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Translation not found' }));
-        return;
-      }
+      if (!translation) return reply(res, 404, { error: 'Translation not found' });
 
       // This id is one version of one person's rendering. Send the whole
       // thread with it, and point at everyone else's without their text.
@@ -34,8 +33,9 @@ export default async function handler(req, res) {
       }));
       const thread = threads.find((versions) => versions.some((v) => v.id === translation.id));
 
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
+      // Build the whole reply before sending anything: if building it fails,
+      // the catch below can still answer with a clean 500.
+      const body = JSON.stringify({
         ...serializeTranslation(translation),
         thread: serializeThread(thread),
         others: threads.filter((versions) => versions !== thread).map((versions) => ({
@@ -44,11 +44,12 @@ export default async function handler(req, res) {
           createdBy: publicName(versions[0].translator),
           targetLanguage: versions[0].targetLanguage,
         })),
-      }));
+      });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(body);
     } catch (error) {
       console.error('Error fetching translation:', error);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Failed to fetch translation' }));
+      if (!res.headersSent) reply(res, 500, { error: 'Failed to fetch translation' });
     }
   } else if (req.method === 'PUT') {
     const authResult = await authenticateUser(req, res);

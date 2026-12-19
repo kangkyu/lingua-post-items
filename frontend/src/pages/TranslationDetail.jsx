@@ -7,6 +7,7 @@ import { translationService, bookmarkService, deleteTranslation } from '@/lib/ap
 import ReportButton from '@/components/ReportButton';
 import RandomTranslationButton from '@/components/RandomTranslationButton';
 import RenderingThread from '@/components/RenderingThread';
+import NotFound from '@/pages/NotFound';
 import SourceHeader from '@/components/SourceHeader';
 import TranslationForm from '@/components/TranslationForm';
 
@@ -37,7 +38,10 @@ const TranslationDetail = () => {
     setRevising(false);
     translationService.getTranslationById(id)
       .then((data) => { if (!stale) setTranslation(data); })
-      .catch(() => { if (!stale) setError('This translation could not be loaded.'); });
+      .catch((err) => {
+        if (stale) return;
+        setError(err.status === 404 ? 'not found' : 'This translation could not be loaded.');
+      });
     return () => { stale = true; };
   }, [id, loaded]);
 
@@ -74,6 +78,10 @@ const TranslationDetail = () => {
       console.error('Failed to toggle bookmark:', err);
     }
   };
+
+  if (error === 'not found') {
+    return <NotFound message="This translation does not exist, or it has been deleted." />;
+  }
 
   if (error) {
     return (

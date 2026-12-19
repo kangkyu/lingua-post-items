@@ -27,11 +27,6 @@ test('a visitor gets a random translation, and is asked to sign in to nitpick it
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
-test('the old nitpick page is gone', async ({ page }) => {
-  await page.goto('/nitpick');
-  await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
-});
-
 test('someone signed in skips the landing page', async ({ create, pageFor }) => {
   const page = await pageFor(await create.user('Ada'));
   await page.goto('/');

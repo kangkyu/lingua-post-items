@@ -119,7 +119,10 @@ export function createRequestHandler(routes) {
     } catch (error) {
       // One failing request must not take the whole server down.
       console.error('Server error:', error);
-      sendJson(res, 500, { message: 'Internal Server Error' });
+      // A handler that failed after it started answering cannot switch to a
+      // 500: end that response instead of writing a second one.
+      if (res.headersSent) res.destroy();
+      else sendJson(res, 500, { message: 'Internal Server Error' });
     }
   };
 }

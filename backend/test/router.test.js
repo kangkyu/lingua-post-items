@@ -17,6 +17,10 @@ const server = http.createServer(createRequestHandler([
   ['/bookmarks/:id', handler('bookmark')],
   ['/comments/translation/:translationId', handler('comments on translation')],
   ['/broken', async () => { throw new Error('boom'); }],
+  ['/broken-midway', async (req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    throw new Error('boom after the headers');
+  }],
 ]));
 
 describe('router', () => {
@@ -58,6 +62,11 @@ describe('router', () => {
 
   it('answers 500 when a handler throws, and keeps serving', async () => {
     expect((await request(server).get('/broken')).status).toBe(500);
+    expect((await request(server).get('/health')).status).toBe(200);
+  });
+
+  it('ends the response when a handler throws after it started answering, and keeps serving', async () => {
+    await expect(request(server).get('/broken-midway')).rejects.toThrow();
     expect((await request(server).get('/health')).status).toBe(200);
   });
 });
