@@ -11,4 +11,11 @@
      and accents of Koine live. Gentium Book Plus is loaded in index.html;
      the rest of the stack are system faces with polytonic coverage. */
   --font-greek: "Gentium Book Plus", "GFS Didot", Palatino, "Palatino Linotype", "Times New Roman", serif;
+
+  /* English, Spanish and French. The Korean faces above draw Latin letters as
+     an afterthought, so accents (é, ñ, ç, ü) come out cramped and unevenly
+     placed. Source Serif 4 is a book face with full Latin coverage and a
+     weight close to the Korean serif, loaded in index.html; Georgia is the
+     pre-installed fallback while it loads. */
+  --font-latin: "Source Serif 4", Georgia, "Times New Roman", serif;
 }
