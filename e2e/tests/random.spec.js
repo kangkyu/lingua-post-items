@@ -2,7 +2,7 @@ import { test, expect } from '../support/fixtures.js';
 
 const random = (page) => page.getByRole('button', { name: 'Random translation' });
 
-test('the random button reaches every translation, your own and nitpicked ones too, without repeats', async ({ create, pageFor }) => {
+test('the random button reaches every translation, your own and nitpicked ones too, never the one on screen', async ({ create, pageFor }) => {
   const ada = await create.user('Ada');
   const bora = await create.user('Bora');
   const one = await create.translation(await create.sentence('One.'), ada, 'Uno.'); // her own
@@ -16,20 +16,18 @@ test('the random button reaches every translation, your own and nitpicked ones t
   const sentence = page.getByRole('heading', { level: 1 });
 
   await page.goto('/translations');
-  const seen = [];
-  for (let i = 0; i < 3; i += 1) {
+  const seen = new Set();
+  // Picks are random, so press until all three have come up (missing one in
+  // 30 presses is about a one-in-50,000 chance).
+  for (let i = 0; i < 30 && seen.size < 3; i += 1) {
     const before = await sentence.innerText();
     await random(page).click();
-    await expect(sentence).not.toHaveText(before);
-    seen.push(await sentence.innerText());
+    await expect(sentence).not.toHaveText(before); // never the page already open
+    const now = await sentence.innerText();
+    seen.add(now);
+    if (now === 'Three.') await expect(page.getByText('Tres, mejor.')).toBeVisible(); // the newest version
   }
-  expect([...seen].sort()).toEqual(['One.', 'Three.', 'Two.']); // each once, in some order
-  await expect(page.getByText('Tres, mejor.')).toHaveCount(seen.at(-1) === 'Three.' ? 1 : 0);
-
-  // All seen: the round starts again, but never with the one on screen.
-  const current = await sentence.innerText();
-  await random(page).click();
-  await expect(sentence).not.toHaveText(current);
+  expect([...seen].sort()).toEqual(['One.', 'Three.', 'Two.']);
 });
 
 test('from the list, the random pick keeps to the language chosen there', async ({ create, page }) => {

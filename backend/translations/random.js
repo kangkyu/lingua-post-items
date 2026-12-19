@@ -3,11 +3,11 @@ import { latestVersions } from '../lib/versions.js';
 import { reply } from '../lib/respond.js';
 
 /**
- * GET /translations/random?targetLanguage=ko&skip=12,40
+ * GET /translations/random?targetLanguage=ko
  *
  * { translationId } of any translation on the site, picked at random, or null
  * when there is none. Each translation counts once, as its newest version.
- * `targetLanguage` keeps to one language; `skip` leaves out the ids listed.
+ * `targetLanguage` keeps to one language.
  */
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -15,8 +15,7 @@ export default async function handler(req, res) {
     return reply(res, 405, { error: 'Method not allowed' });
   }
 
-  const { targetLanguage, skip } = req.query;
-  const skippedIds = new Set((skip || '').split(',').filter(Boolean).map(Number));
+  const { targetLanguage } = req.query;
 
   try {
     const translations = await prisma.translation.findMany({
@@ -24,7 +23,7 @@ export default async function handler(req, res) {
       select: { id: true, passageId: true, translatorId: true, targetLanguage: true, createdAt: true },
     });
 
-    const choices = latestVersions(translations).filter((t) => !skippedIds.has(t.id));
+    const choices = latestVersions(translations);
     const pick = choices[Math.floor(Math.random() * choices.length)];
     reply(res, 200, { translationId: pick ? pick.id : null });
   } catch (error) {

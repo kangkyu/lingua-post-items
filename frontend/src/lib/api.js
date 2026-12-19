@@ -105,10 +105,9 @@ export const sentenceService = {
 };
 
 /** { translationId } of any translation, picked at random; null if none is left. */
-export const getRandomTranslation = ({ language, skip }) => {
+export const getRandomTranslation = ({ language }) => {
   const params = new URLSearchParams();
   if (language) params.set('targetLanguage', language);
-  if (skip.length > 0) params.set('skip', skip.join(','));
   return apiCall(`/translations/random?${params}`);
 };
 
