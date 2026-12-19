@@ -14,7 +14,6 @@ import bookmark from './bookmarks/[id].js';
 import comments from './comments/index.js';
 import comment from './comments/[id].js';
 import commentsOnTranslation from './comments/translation/[translationId].js';
-import randomNitpick from './nitpicks/random.js';
 import passage from './passages/[id].js';
 import profile from './profile/index.js';
 import publicProfile from './profile/[id].js';
@@ -23,6 +22,7 @@ import report from './reports/[id].js';
 import sentences from './sentences/index.js';
 import sentence from './sentences/[id].js';
 import translations from './translations/index.js';
+import randomTranslation from './translations/random.js';
 import translation from './translations/[id].js';
 import notifications from './notifications/index.js';
 import works from './works/index.js';
@@ -42,8 +42,6 @@ export default [
   ['/comments/:id', comment],
   ['/comments/translation/:translationId', commentsOnTranslation],
 
-  ['/nitpicks/random', randomNitpick],
-
   ['/notifications', notifications],
 
   ['/passages/:id', passage],
@@ -58,6 +56,7 @@ export default [
   ['/sentences/:id', sentence],
 
   ['/translations', translations],
+  ['/translations/random', randomTranslation],
   ['/translations/:id', translation],
 
   ['/works', works],

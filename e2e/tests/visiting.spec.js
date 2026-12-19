@@ -21,7 +21,7 @@ test('a visitor gets a random translation, and is asked to sign in to nitpick it
   const boras = await create.translation(await create.sentence('Call me Ishmael.'), await create.user('Bora'), 'Llamadme Ismael.');
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Nitpick a random one' }).click();
+  await page.getByRole('button', { name: 'Random translation' }).click();
   await expect(page).toHaveURL(`/translations/${boras.id}`);
   await expect(page.getByText('to nitpick this translation.')).toBeVisible();
   await expect(page.getByRole('textbox')).toHaveCount(0);

@@ -104,16 +104,12 @@ export const sentenceService = {
   }
 };
 
-export const nitpickService = {
-  async getRandom({ language, skip }, sessionToken) {
-    const params = new URLSearchParams();
-    if (language) params.set('targetLanguage', language);
-    if (skip.length > 0) params.set('skip', skip.join(','));
-    // Works signed out too, then without leaving out your own.
-    return await apiCall(`/nitpicks/random?${params}`, {
-      headers: sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {}
-    });
-  }
+/** { translationId } of any translation, picked at random; null if none is left. */
+export const getRandomTranslation = ({ language, skip }) => {
+  const params = new URLSearchParams();
+  if (language) params.set('targetLanguage', language);
+  if (skip.length > 0) params.set('skip', skip.join(','));
+  return apiCall(`/translations/random?${params}`);
 };
 
 export const workService = {

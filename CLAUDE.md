@@ -83,7 +83,7 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 - `/translations/:id` is **one person's translation**, with its versions and nitpicks -- a page per translation, not per original. The id names a version; other people's translations are only linked to
 - `/` is the landing page for visitors; signed-in users are sent to `/translations`
 - `/translations` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
-- **🚀 Nitpick a random one** (`RandomTranslationButton`, on every translation page, the list and the landing page) opens someone else's translation at random (`GET /nitpicks/random`), preferring those nobody has nitpicked. It works signed out too
+- **🚀 Random translation** (`RandomTranslationButton`, on every translation page, the list and the landing page) opens any translation on the site at random (`GET /translations/random`), never the one on screen and not repeating until all have been seen
 - `/notifications` (the bell in the header) lists nitpicks on your translations, replies where you nitpicked, and new versions posted after your nitpick. Nothing is stored for them: `backend/lib/notifications.js` reads them from comments and translations, and only `User.notificationsSeenAt` decides which are new
 
 ### Moderation
@@ -97,7 +97,7 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 
 - **Routing**: React Router v7 in `App.jsx`
 - **State Management**: React Context for auth (`contexts/AuthContext.jsx`), session in localStorage
-- **API calls**: `lib/api.js` - native `fetch()` client with `VITE_API_ROOT_URL` base URL. Service modules: `sentenceService`, `nitpickService`, `translationService`, `workService`, `passageService`, `bookmarkService`, `commentService`, `profileService`, `userService`
+- **API calls**: `lib/api.js` - native `fetch()` client with `VITE_API_ROOT_URL` base URL. Service modules: `sentenceService`, `translationService`, `workService`, `passageService`, `bookmarkService`, `commentService`, `profileService`, `userService`
 - **Path alias**: `@` → `./src` (configured in `vite.config.js`)
 - **Auth flow**: Google OAuth → backend validates token → returns JWT → stored in localStorage
 
