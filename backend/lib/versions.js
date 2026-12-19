@@ -32,20 +32,6 @@ export const latestVersions = (translations) =>
 export const countNits = (translation) =>
   (translation.comments || []).filter((c) => c.userId !== translatorIdOf(translation)).length;
 
-/**
- * Translations `userId` could critique next: current versions by other people
- * that they have not commented on. Those nobody has critiqued come first --
- * the others are only offered once there are none of those left.
- */
-export function critiqueCandidates(translations, userId, skippedIds = new Set()) {
-  const open = latestVersions(translations).filter((t) =>
-    translatorIdOf(t) !== userId
-    && !skippedIds.has(t.id)
-    && !(t.comments || []).some((c) => c.userId === userId));
-  const untouched = open.filter((t) => countNits(t) === 0);
-  return untouched.length > 0 ? untouched : open;
-}
-
 /** A thread as the client shows it. Needs `translator` and `comments` loaded. */
 export const serializeThread = (versions) => ({
   translatorId: versions[0].translatorId,

@@ -5,6 +5,7 @@ import { sentenceService } from '@/lib/api';
 import { fontClassFor } from '@/lib/fonts';
 import { Search } from 'lucide-react';
 import LanguageSelect from '@/components/LanguageSelect';
+import RandomTranslationButton from '@/components/RandomTranslationButton';
 
 const VIEWS = {
   all: { label: 'Translations', empty: 'No translations here yet.' },
@@ -115,13 +116,10 @@ const Sentences = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 shrink-0">
-          <Link
-            to={`/nitpick${language ? `?lang=${encodeURIComponent(language)}` : ''}`}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium"
-          >
-            <span aria-hidden="true">🚀</span>
-            Nitpick a random one
-          </Link>
+          <RandomTranslationButton
+            language={language}
+            className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white text-sm font-medium"
+          />
           <Link
             to="/share"
             className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium"

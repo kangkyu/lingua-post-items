@@ -1,4 +1,5 @@
 import React from 'react';
+import RandomTranslationButton from '@/components/RandomTranslationButton';
 import { Link } from 'react-router-dom';
 
 /** One sentence going round the loop once, set the way the app shows it. */
@@ -50,13 +51,7 @@ const Landing = () => (
           which words are not quite right, and you try again.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Link
-            to="/nitpick"
-            className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-teal-700 hover:bg-teal-800 text-white font-medium"
-          >
-            <span aria-hidden="true">🚀</span>
-            Nitpick a random one
-          </Link>
+          <RandomTranslationButton className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-medium" />
           <Link to="/translations" className="text-teal-700 font-medium hover:underline">
             Browse translations
           </Link>

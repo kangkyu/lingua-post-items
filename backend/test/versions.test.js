@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toThreads, latestVersions, countNits, critiqueCandidates } from '../lib/versions.js';
+import { toThreads, latestVersions, countNits } from '../lib/versions.js';
 
 const t = (id, translatorId, day, extra = {}) => ({
   id, translatorId, passageId: 1, targetLanguage: 'ko',
@@ -23,19 +23,5 @@ describe('versions', () => {
 
   it('does not count the translator\'s own replies as nitpicks', () => {
     expect(countNits(t(1, 7, 1, { comments: [{ userId: 7 }, { userId: 8 }] }))).toBe(1);
-  });
-
-  it('offers others\' current versions to critique, untouched ones first', () => {
-    const list = [
-      t(1, 7, 1), // mine
-      t(2, 8, 1), // superseded by 3
-      t(3, 8, 2),
-      t(4, 9, 1, { comments: [{ userId: 8 }] }), // someone else got there
-      t(5, 10, 1, { comments: [{ userId: 7 }] }), // I already did
-    ];
-    const ids = (skipped) => critiqueCandidates(list, 7, new Set(skipped)).map((x) => x.id);
-    expect(ids([])).toEqual([3]);
-    expect(ids([3])).toEqual([4]);
-    expect(ids([3, 4])).toEqual([]);
   });
 });

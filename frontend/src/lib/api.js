@@ -104,17 +104,11 @@ export const sentenceService = {
   }
 };
 
-export const nitpickService = {
-  async getRandom({ language, skip }, sessionToken) {
-    const params = new URLSearchParams();
-    if (language) params.set('targetLanguage', language);
-    if (skip.length > 0) params.set('skip', skip.join(','));
-    return await apiCall(`/nitpicks/random?${params}`, {
-      headers: {
-        'Authorization': `Bearer ${sessionToken}`
-      }
-    });
-  }
+/** { translationId } of any translation, picked at random; null if none is left. */
+export const getRandomTranslation = ({ language }) => {
+  const params = new URLSearchParams();
+  if (language) params.set('targetLanguage', language);
+  return apiCall(`/translations/random?${params}`);
 };
 
 export const workService = {
