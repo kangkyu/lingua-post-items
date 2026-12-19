@@ -74,7 +74,7 @@ async function setNickname(req, res, user) {
   };
   const taken = () => reply(409, { error: 'Someone already has that nickname.' });
 
-  const { nickname, error } = parseNickname(req.body?.nickname, { allowReserved: isAdmin(user) });
+  const { nickname, error } = parseNickname(req.body?.nickname);
   if (error) return reply(400, { error });
 
   try {

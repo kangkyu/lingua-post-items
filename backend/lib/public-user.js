@@ -11,25 +11,11 @@ export const publicName = (user) => user.nickname || 'Anonymous';
 
 export const serializePublicUser = (user) => ({ id: user.id, name: publicName(user) });
 
-// Names that would pass someone off as speaking for the site. Matched
-// ignoring case, digits and _ . - so "Admin_" and "mod.erator1" count too.
-const RESERVED = new Set([
-  'admin', 'administrator', 'moderator', 'mod', 'staff', 'support', 'help',
-  'official', 'system', 'root', 'team', 'translaticism', 'linguapost',
-  'anonymous', '관리자', '운영자',
-]);
-
-export const isReservedNickname = (nickname) =>
-  RESERVED.has(nickname.toLowerCase().replace(/[\d_.-]/g, ''));
-
 const MIN_LENGTH = 2;
 const MAX_LENGTH = 30;
 
-/**
- * Returns { nickname } cleaned up, or { error } saying what is wrong with it.
- * Only an admin may take a reserved name.
- */
-export function parseNickname(input, { allowReserved = false } = {}) {
+/** Returns { nickname } cleaned up, or { error } saying what is wrong with it. */
+export function parseNickname(input) {
   const nickname = typeof input === 'string'
     ? input.normalize('NFC').trim()
     : '';
@@ -48,9 +34,6 @@ export function parseNickname(input, { allowReserved = false } = {}) {
   // Nothing invisible, so one nickname cannot pass for another.
   if (!/^[\p{L}\p{M}\p{N}_.-]+$/u.test(nickname)) {
     return { error: 'A nickname can use only letters, numbers, _ . and -.' };
-  }
-  if (!allowReserved && isReservedNickname(nickname)) {
-    return { error: 'That nickname is reserved. Please pick another.' };
   }
   return { nickname };
 }

@@ -28,20 +28,8 @@ describe('parseNickname', () => {
     ['two words', 'Quiet Heron'],
     ['a tab inside', 'Quiet\tHeron'],
     ['punctuation', 'moss!'],
-    ['reserved', 'admin'],
-    ['reserved in disguise', 'Mod.erator_1'],
-    ['reserved in Korean', '관리자'],
     ['hiding a character', 'Mo​ss'],
   ])('refuses one that is %s', (_, input) => {
     expect(parseNickname(input).error).toBeTruthy();
-  });
-
-  it('lets an admin take a reserved name', () => {
-    expect(parseNickname('admin', { allowReserved: true })).toEqual({ nickname: 'admin' });
-  });
-
-  it('does not reserve names that only contain a reserved word', () => {
-    expect(parseNickname('badminton')).toEqual({ nickname: 'badminton' });
-    expect(parseNickname('modern_reader')).toEqual({ nickname: 'modern_reader' });
   });
 });
