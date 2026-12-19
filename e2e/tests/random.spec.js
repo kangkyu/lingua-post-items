@@ -2,7 +2,18 @@ import { test, expect } from '../support/fixtures.js';
 
 const random = (page) => page.getByRole('button', { name: 'Random translation' });
 
-test('the random button reaches every translation, your own and nitpicked ones too, never the one on screen', async ({ create, pageFor }) => {
+/** Press the button; resolves to the translation id it opened. */
+const pressRandom = async (page) => {
+  const [response] = await Promise.all([
+    page.waitForResponse(/\/translations\/random/),
+    random(page).click(),
+  ]);
+  const { translationId } = await response.json();
+  await expect(page).toHaveURL(`/translations/${translationId}`);
+  return translationId;
+};
+
+test('the random button opens any translation, your own and nitpicked ones too', async ({ create, pageFor }) => {
   const ada = await create.user('Ada');
   const bora = await create.user('Bora');
   const one = await create.translation(await create.sentence('One.'), ada, 'Uno.'); // her own
@@ -10,24 +21,21 @@ test('the random button reaches every translation, your own and nitpicked ones t
   const two = await create.translation(await create.sentence('Two.'), bora, 'Dos.');
   await create.nitpick(two, ada, 'Hers already.');
   const three = await create.sentence('Three.');
-  await create.translation(three, bora, 'Tres.');
-  await create.translation(three, bora, 'Tres, mejor.'); // a newer version of the same translation
+  const older = await create.translation(three, bora, 'Tres.');
+  const newer = await create.translation(three, bora, 'Tres, mejor.'); // every version counts
+  const all = [one.id, two.id, older.id, newer.id];
   const page = await pageFor(ada);
-  const sentence = page.getByRole('heading', { level: 1 });
 
   await page.goto('/translations');
   const seen = new Set();
-  // Picks are random, so press until all three have come up (missing one in
-  // 30 presses is about a one-in-50,000 chance).
-  for (let i = 0; i < 30 && seen.size < 3; i += 1) {
-    const before = await sentence.innerText();
-    await random(page).click();
-    await expect(sentence).not.toHaveText(before); // never the page already open
-    const now = await sentence.innerText();
-    seen.add(now);
-    if (now === 'Three.') await expect(page.getByText('Tres, mejor.')).toBeVisible(); // the newest version
+  // Picks are random, so press until all four have come up (missing one in
+  // 40 presses is about a one-in-25,000 chance).
+  for (let i = 0; i < 40 && seen.size < all.length; i += 1) {
+    const id = await pressRandom(page);
+    expect(all).toContain(id);
+    seen.add(id);
   }
-  expect([...seen].sort()).toEqual(['One.', 'Three.', 'Two.']);
+  expect(seen.size).toBe(all.length);
 });
 
 test('from the list, the random pick keeps to the language chosen there', async ({ create, page }) => {
@@ -36,13 +44,11 @@ test('from the list, the random pick keeps to the language chosen there', async 
   const french = await create.translation(await create.sentence('Two.'), bora, 'Deux.', 'fr');
 
   await page.goto('/translations?lang=fr');
-  await random(page).click();
-  await expect(page).toHaveURL(`/translations/${french.id}`);
+  expect(await pressRandom(page)).toBe(french.id);
 });
 
-test('with only the one on screen, it says there is no other', async ({ create, page }) => {
-  const only = await create.translation(await create.sentence('One.'), await create.user('Bora'), 'Uno.');
-  await page.goto(`/translations/${only.id}`);
+test('with no translations, it says so', async ({ page }) => {
+  await page.goto('/translations');
   await random(page).click();
-  await expect(page.getByText('There is no other translation here yet.')).toBeVisible();
+  await expect(page.getByText('There are no translations here yet.')).toBeVisible();
 });

@@ -121,7 +121,6 @@ const TranslationDetail = () => {
         </Link>
         <div className="flex items-start gap-1">
         <RandomTranslationButton
-          currentId={newest.id}
           className="inline-flex items-center gap-2 h-9 px-3 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-sm font-medium text-slate-700"
         />
         {user && (
