@@ -4,10 +4,13 @@ import { reply } from '../lib/respond.js';
 /**
  * GET /translations/random?targetLanguage=ko
  *
- * { translationId }: one translation id picked at random from all of them,
- * moved on to the newest version of that person's translation, or null when
- * there are none. (A translation with more versions comes up a little more
- * often.)
+ * { translationId }: one translation picked at random from all of them, moved
+ * on to the newest version of that person's translation, or null when there
+ * are none. (A translation with more versions comes up a little more often.)
+ *
+ * One query, so one round trip to the database: `pick` is a random row, and
+ * `newest` the latest of the rows that are versions of the same translation
+ * (same passage, language and translator).
  */
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -15,28 +18,29 @@ export default async function handler(req, res) {
     return reply(res, 405, { error: 'Method not allowed' });
   }
 
-  const where = req.query.targetLanguage ? { targetLanguage: req.query.targetLanguage } : {};
+  const language = req.query.targetLanguage || null;
 
   try {
-    const count = await prisma.translation.count({ where });
-    if (count === 0) return reply(res, 200, { translationId: null });
-
-    const pick = await prisma.translation.findFirst({
-      where,
-      orderBy: { id: 'asc' },
-      skip: Math.floor(Math.random() * count),
-      select: { passageId: true, targetLanguage: true, translatorId: true },
-    });
-    if (!pick) return reply(res, 200, { translationId: null });
-
-    // Versions are the same translator's translations of the same passage
-    // into the same language; the newest is the one written last.
-    const newest = await prisma.translation.findFirst({
-      where: pick,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: { id: true },
-    });
-    reply(res, 200, { translationId: newest.id });
+    // A tagged template: `language` is sent as a parameter, never pasted in.
+    const [row] = await prisma.$queryRaw`
+      SELECT newest.id
+      FROM (
+        SELECT passage_id, target_language, translator_id
+        FROM translations
+        WHERE ${language}::text IS NULL OR target_language = ${language}
+        ORDER BY random()
+        LIMIT 1
+      ) AS pick
+      CROSS JOIN LATERAL (
+        SELECT t.id
+        FROM translations t
+        WHERE t.passage_id = pick.passage_id
+          AND t.target_language = pick.target_language
+          AND t.translator_id = pick.translator_id
+        ORDER BY t.created_at DESC, t.id DESC
+        LIMIT 1
+      ) AS newest`;
+    reply(res, 200, { translationId: row ? Number(row.id) : null });
   } catch (error) {
     console.error('Error picking a random translation:', error);
     reply(res, 500, { error: 'Failed to pick a translation' });
