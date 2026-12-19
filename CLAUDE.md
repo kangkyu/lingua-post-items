@@ -84,6 +84,7 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 - `/` is the landing page for visitors; signed-in users are sent to `/translations`
 - `/translations` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
 - `/nitpick` serves someone else's translation at random to critique (`GET /nitpicks/random`), preferring those nobody has nitpicked
+- `/notifications` (the bell in the header) lists nitpicks on your translations, replies where you nitpicked, and new versions posted after your nitpick. Nothing is stored for them: `backend/lib/notifications.js` reads them from comments and translations, and only `User.notificationsSeenAt` decides which are new
 
 ### Moderation
 

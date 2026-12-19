@@ -24,6 +24,7 @@ import sentences from './sentences/index.js';
 import sentence from './sentences/[id].js';
 import translations from './translations/index.js';
 import translation from './translations/[id].js';
+import notifications from './notifications/index.js';
 import works from './works/index.js';
 import work from './works/[id].js';
 
@@ -42,6 +43,8 @@ export default [
   ['/comments/translation/:translationId', commentsOnTranslation],
 
   ['/nitpicks/random', randomNitpick],
+
+  ['/notifications', notifications],
 
   ['/passages/:id', passage],
 
