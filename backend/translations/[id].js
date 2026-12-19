@@ -33,9 +33,8 @@ export default async function handler(req, res) {
       }));
       const thread = threads.find((versions) => versions.some((v) => v.id === translation.id));
 
-      // Build the whole reply before sending anything: if building it fails,
-      // the catch below can still answer with a clean 500.
-      const body = JSON.stringify({
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
         ...serializeTranslation(translation),
         thread: serializeThread(thread),
         others: threads.filter((versions) => versions !== thread).map((versions) => ({
@@ -44,12 +43,11 @@ export default async function handler(req, res) {
           createdBy: publicName(versions[0].translator),
           targetLanguage: versions[0].targetLanguage,
         })),
-      });
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(body);
+      }));
     } catch (error) {
       console.error('Error fetching translation:', error);
-      if (!res.headersSent) reply(res, 500, { error: 'Failed to fetch translation' });
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Failed to fetch translation' }));
     }
   } else if (req.method === 'PUT') {
     const authResult = await authenticateUser(req, res);
