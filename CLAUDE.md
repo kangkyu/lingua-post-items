@@ -83,7 +83,7 @@ Modelled on early Exercism, with favourite sentences instead of code: add a sent
 - `/translations/:id` is **one person's translation**, with its versions and nitpicks -- a page per translation, not per original. The id names a version; other people's translations are only linked to
 - `/` is the landing page for visitors; signed-in users are sent to `/translations`
 - `/translations` lists those translations (`GET /sentences`); `/sentences/:id` is where you write your own translation of a sentence
-- `/nitpick` serves someone else's translation at random to critique (`GET /nitpicks/random`), preferring those nobody has nitpicked
+- **🚀 Nitpick a random one** (`RandomTranslationButton`, on every translation page, the list and the landing page) opens someone else's translation at random (`GET /nitpicks/random`), preferring those nobody has nitpicked. It works signed out too
 
 ### Moderation
 

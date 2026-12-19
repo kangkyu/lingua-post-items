@@ -45,7 +45,7 @@ const CommentSection = ({
   placeholder = 'Add a comment...',
   roomy = false, // a full-size box, where writing the comment is the main act
 }) => {
-  const { user, sessionToken } = useAuth();
+  const { user, sessionToken, signInWithGoogle } = useAuth();
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -138,6 +138,15 @@ const CommentSection = ({
           <button type="button" onClick={onClearQuote} className="text-slate-500 hover:underline">
             clear
           </button>
+        </p>
+      )}
+
+      {!user && (
+        <p className="text-sm text-slate-600">
+          <button type="button" onClick={signInWithGoogle} className="text-teal-700 font-medium hover:underline">
+            Sign in
+          </button>{' '}
+          to nitpick this translation.
         </p>
       )}
 

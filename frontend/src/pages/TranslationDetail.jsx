@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Bookmark, ChevronLeft } from 'lucide-react';
 import { translationService, bookmarkService, deleteTranslation } from '@/lib/api';
 import ReportButton from '@/components/ReportButton';
+import RandomTranslationButton from '@/components/RandomTranslationButton';
 import RenderingThread from '@/components/RenderingThread';
 import SourceHeader from '@/components/SourceHeader';
 import TranslationForm from '@/components/TranslationForm';
@@ -118,6 +119,11 @@ const TranslationDetail = () => {
           <ChevronLeft className="w-4 h-4" />
           {backLabel}
         </Link>
+        <div className="flex items-start gap-1">
+        <RandomTranslationButton
+          currentId={newest.id}
+          className="inline-flex items-center gap-2 h-9 px-3 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60 text-sm font-medium text-slate-700"
+        />
         {user && (
           <Button
             variant="ghost"
@@ -129,6 +135,7 @@ const TranslationDetail = () => {
             <Bookmark className="w-4 h-4" fill={bookmarkId ? 'currentColor' : 'none'} />
           </Button>
         )}
+        </div>
       </div>
 
       <SourceHeader

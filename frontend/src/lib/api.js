@@ -104,10 +104,9 @@ export const nitpickService = {
     const params = new URLSearchParams();
     if (language) params.set('targetLanguage', language);
     if (skip.length > 0) params.set('skip', skip.join(','));
+    // Works signed out too, then without leaving out your own.
     return await apiCall(`/nitpicks/random?${params}`, {
-      headers: {
-        'Authorization': `Bearer ${sessionToken}`
-      }
+      headers: sessionToken ? { 'Authorization': `Bearer ${sessionToken}` } : {}
     });
   }
 };

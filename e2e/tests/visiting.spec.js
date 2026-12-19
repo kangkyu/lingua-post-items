@@ -17,10 +17,19 @@ test('a visitor sees the landing page and can browse without signing in', async 
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
-test('a visitor is asked to sign in before nitpicking', async ({ page }) => {
+test('a visitor gets a random translation, and is asked to sign in to nitpick it', async ({ page, create }) => {
+  const boras = await create.translation(await create.sentence('Call me Ishmael.'), await create.user('Bora'), 'Llamadme Ismael.');
+
   await page.goto('/');
-  await page.getByRole('link', { name: 'Nitpick a random one' }).click();
-  await expect(page.getByRole('button', { name: 'Sign in to start' })).toBeVisible();
+  await page.getByRole('button', { name: 'Nitpick a random one' }).click();
+  await expect(page).toHaveURL(`/translations/${boras.id}`);
+  await expect(page.getByText('to nitpick this translation.')).toBeVisible();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+});
+
+test('the old nitpick page is gone', async ({ page }) => {
+  await page.goto('/nitpick');
+  await expect(page.getByRole('button', { name: 'Skip' })).toHaveCount(0);
 });
 
 test('someone signed in skips the landing page', async ({ create, pageFor }) => {
@@ -53,7 +62,7 @@ test('a session that is no longer valid returns you to the landing page', async 
     localStorage.setItem('sessionToken', 'not-a-valid-token');
   });
 
-  await page.goto('/nitpick');
+  await page.goto('/dashboard');
 
   await expect(page.getByRole('heading', { name: /Make it better/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Sign in/ })).toBeVisible();
